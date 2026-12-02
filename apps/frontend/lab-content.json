@@ -91,18 +91,18 @@
       ]
     },
     "S2": {
-      "img": "ball_Europ.png",
+      "img": "santa.png",
       "emoji": "✈️",
       "meta_ru": "Europe",
       "meta_en": "Europe",
-      "title_ru": "Изучаем ветры Европы",
-      "title_en": "Exploring the winds of Europe",
-      "short_ru": "Приземной ветер не может вырваться из плена гор ",
-      "short_en": "Surface winds cannot break free from the grip of the mountains.",
-      "html_ru": "<p> Стартовав в середине Восточной Европы на шаре, может оказаться так, что вы не сможете перелететь горы и шар будет метаться между Альпами и Карпатами </p>",
-      "html_en": "If you take off in a balloon from somewhere in Central-Eastern Europe, you might find yourself unable to cross the mountains, leaving the balloon to drift back and forth between the Alps and the Carpathians.",
+      "title_ru": "Рождественская фиеста",
+      "title_en": "Christmas Fiesta",
+      "short_ru": "Приглашаем зарегистрироваться на участие в Рождественской фиесте ",
+      "short_en": "We invite you to register for the Christmas Fiesta",
+      "html_ru": "<p> Старт Рождественской фиесты в Лапландии в поместье Санта Клауса , финиш в Гринвиче . Старт 18/12 , финиш 24/12</p>",
+      "html_en": "The Christmas Fiesta begins in Lapland at Santa Claus’s estate and concludes in Greenwich. Starts December 18, ends December 24.",
       "extraPhotos": [
-        "Europ.png"
+        "santa.png"
       ]
     },
     "S3": {
