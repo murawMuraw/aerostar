@@ -1,1 +1,1 @@
-controls.js
+LIVE, PAUSE, ускорение
