@@ -113,7 +113,7 @@ export function calculateOrbit(date = new Date()) {
 
   return {
     date: date.toISOString(),
-
+    gmst,
     position: {
       x: position.x,
       y: position.y,
