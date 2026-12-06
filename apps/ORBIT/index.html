@@ -1,1 +1,175 @@
-<p> 1111</p>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ORBIT — ISS Experience</title>
+
+  <meta name="description"
+        content="Experience an orbital journey aboard the International Space Station.">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <main class="orbit-app">
+
+    <!-- Background space -->
+    <div class="space-background"></div>
+
+    <!-- Main observation window -->
+    <section class="cupola-container" aria-label="ISS Cupola observation window">
+
+      <div class="window-outer">
+
+        <div class="window-metal">
+
+          <div class="window-inner">
+
+            <!-- Earth rendering area.
+                 Future Three.js scene will render here. -->
+            <div id="orbit-scene" class="orbit-scene">
+
+              <canvas id="orbit-canvas"></canvas>
+
+              <!-- Temporary visual until Earth renderer is connected -->
+              <div class="earth-fallback">
+                <div class="earth-surface"></div>
+                <div class="earth-clouds"></div>
+                <div class="earth-atmosphere"></div>
+              </div>
+
+            </div>
+
+            <!-- Window glass -->
+            <div class="glass-reflection"></div>
+
+          </div>
+
+          <!-- Cupola window frame -->
+          <div class="window-rim"></div>
+
+          <!-- Mechanical details -->
+          <div class="window-bolts"></div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Top interface -->
+    <header class="top-panel">
+
+      <div class="brand">
+        <div class="brand-symbol">◉</div>
+
+        <div>
+          <div class="brand-name">ORBIT</div>
+          <div class="brand-subtitle">ISS EXPERIENCE</div>
+        </div>
+      </div>
+
+      <div class="mission-status">
+        <span class="status-indicator"></span>
+        <span id="mission-status">ORBITAL SIMULATION</span>
+      </div>
+
+    </header>
+
+    <!-- Telemetry -->
+    <section class="telemetry-panel" aria-label="ISS telemetry">
+
+      <div class="telemetry-item">
+        <span class="telemetry-label">ALTITUDE</span>
+        <strong id="altitude">---</strong>
+        <small>km</small>
+      </div>
+
+      <div class="telemetry-item">
+        <span class="telemetry-label">VELOCITY</span>
+        <strong id="velocity">---</strong>
+        <small>km/h</small>
+      </div>
+
+      <div class="telemetry-item">
+        <span class="telemetry-label">LATITUDE</span>
+        <strong id="latitude">---</strong>
+      </div>
+
+      <div class="telemetry-item">
+        <span class="telemetry-label">LONGITUDE</span>
+        <strong id="longitude">---</strong>
+      </div>
+
+      <div class="telemetry-item">
+        <span class="telemetry-label">ORBIT</span>
+        <strong id="orbit-number">---</strong>
+      </div>
+
+    </section>
+
+    <!-- Observation information -->
+    <div class="view-label">
+      <span class="view-label-title">CUPOLA</span>
+      <span class="view-label-subtitle">EARTH OBSERVATION MODULE</span>
+    </div>
+
+    <!-- Bottom controls -->
+    <footer class="control-panel">
+
+      <div class="time-display">
+        <span class="control-label">MISSION TIME · UTC</span>
+        <strong id="mission-clock">--:--:--</strong>
+      </div>
+
+      <div class="playback-controls">
+
+        <button id="live-button" class="control-button active"
+                type="button" data-action="live">
+          <span class="live-dot"></span>
+          LIVE
+        </button>
+
+        <button id="pause-button" class="control-button"
+                type="button" data-action="pause">
+          PAUSE
+        </button>
+
+        <button id="speed-button" class="control-button"
+                type="button" data-action="speed">
+          1×
+        </button>
+
+      </div>
+
+      <div class="connection-status">
+        <span class="connection-indicator"></span>
+        <span id="data-status">WAITING FOR ORBIT DATA</span>
+      </div>
+
+    </footer>
+
+    <!-- Small screen information -->
+    <div class="screen-caption">
+      A VIEW FROM THE INTERNATIONAL SPACE STATION
+    </div>
+
+  </main>
+
+  <!--
+    JavaScript modules will be connected after creating:
+    js/main.js
+    js/orbit.js
+    js/camera.js
+    js/earth.js
+    js/cupola.js
+    js/telemetry.js
+    js/controls.js
+  -->
+
+</body>
+</html>
