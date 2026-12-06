@@ -1,1 +1,774 @@
-1111
+
+/* =========================================
+   ORBIT — ISS EXPERIENCE
+   Main interface and Cupola observation view
+   ========================================= */
+
+:root {
+  --bg-space: #02050b;
+  --panel-bg: rgba(5, 12, 22, 0.76);
+  --text-main: #edf4fa;
+  --text-muted: #8293a5;
+  --accent: #77c8f5;
+  --green: #6de6a0;
+  --border: rgba(190, 215, 235, 0.17);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-space);
+  color: var(--text-main);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.orbit-app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #02050b;
+}
+
+/* =========================================
+   SPACE BACKGROUND
+   ========================================= */
+
+.space-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background:
+    radial-gradient(ellipse at 50% 45%,
+      rgba(23, 39, 61, 0.28),
+      transparent 55%),
+    radial-gradient(circle at 20% 25%,
+      rgba(180, 205, 235, 0.55) 0 1px,
+      transparent 1.5px),
+    radial-gradient(circle at 75% 30%,
+      rgba(180, 205, 235, 0.45) 0 1px,
+      transparent 1.5px),
+    radial-gradient(circle at 62% 78%,
+      rgba(180, 205, 235, 0.4) 0 1px,
+      transparent 1.5px),
+    #02050b;
+
+  background-size:
+    auto,
+    170px 170px,
+    230px 230px,
+    190px 190px,
+    auto;
+}
+
+/* =========================================
+   TOP PANEL
+   ========================================= */
+
+.top-panel {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 22px 30px;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.75),
+    transparent
+  );
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-symbol {
+  width: 38px;
+  height: 38px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(119, 200, 245, 0.6);
+  border-radius: 50%;
+
+  color: var(--accent);
+  font-size: 25px;
+}
+
+.brand-name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.brand-subtitle {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.mission-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #b7c8d6;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.status-indicator,
+.connection-indicator,
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 9px rgba(109, 230, 160, 0.7);
+}
+
+/* =========================================
+   CUPOLA WINDOW
+   ========================================= */
+
+.cupola-container {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 85px 20px 105px;
+}
+
+.window-outer {
+  position: relative;
+
+  width: min(78vh, 78vw, 850px);
+  aspect-ratio: 1 / 1;
+
+  border-radius: 50%;
+  padding: 2.1%;
+
+  background: linear-gradient(
+    135deg,
+    #87919a,
+    #303a44 16%,
+    #151b22 38%,
+    #65717b 55%,
+    #171e26 76%,
+    #7c8790
+  );
+
+  box-shadow:
+    0 0 0 2px #111820,
+    0 0 0 5px rgba(125, 145, 160, 0.25),
+    0 0 40px rgba(0, 0, 0, 0.9),
+    0 0 100px rgba(0, 0, 0, 0.8);
+}
+
+.window-metal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+  padding: 3.5%;
+
+  background:
+    linear-gradient(
+      145deg,
+      #b1b8bb,
+      #404a52 18%,
+      #161c22 48%,
+      #87939b 70%,
+      #252d34
+    );
+
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.95),
+    0 0 0 2px rgba(180, 195, 205, 0.35);
+}
+
+.window-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  border-radius: 50%;
+  background: #030916;
+
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.8),
+    0 0 0 3px #090e13;
+}
+
+/* Main rendering canvas */
+
+.orbit-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #020916;
+}
+
+#orbit-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 2;
+}
+
+/* =========================================
+   TEMPORARY EARTH FALLBACK
+   Replace with Three.js Earth rendering
+   ========================================= */
+
+.earth-fallback {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 48% 47%,
+      #c8e5f3 0%,
+      #78b9d8 30%,
+      #1d5b87 62%,
+      #031629 100%
+    );
+}
+
+/* Simplified ocean and land shapes */
+
+.earth-surface {
+  position: absolute;
+  inset: -10%;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      ellipse at 24% 38%,
+      #e2e8d5 0 7%,
+      transparent 8%
+    ),
+    radial-gradient(
+      ellipse at 36% 24%,
+      #829d78 0 13%,
+      transparent 14%
+    ),
+    radial-gradient(
+      ellipse at 64% 38%,
+      #a9b79a 0 12%,
+      transparent 13%
+    ),
+    radial-gradient(
+      ellipse at 75% 65%,
+      #d3d5bd 0 9%,
+      transparent 10%
+    ),
+    radial-gradient(
+      ellipse at 42% 72%,
+      #738e72 0 14%,
+      transparent 15%
+    );
+
+  filter: blur(7px);
+  opacity: 0.9;
+}
+
+/* Cloud formations */
+
+.earth-clouds {
+  position: absolute;
+  inset: -15%;
+
+  background:
+    radial-gradient(
+      ellipse at 25% 35%,
+      rgba(255,255,255,0.9) 0 8%,
+      transparent 17%
+    ),
+    radial-gradient(
+      ellipse at 60% 22%,
+      rgba(255,255,255,0.85) 0 6%,
+      transparent 16%
+    ),
+    radial-gradient(
+      ellipse at 72% 58%,
+      rgba(255,255,255,0.8) 0 8%,
+      transparent 18%
+    ),
+    radial-gradient(
+      ellipse at 35% 75%,
+      rgba(255,255,255,0.75) 0 7%,
+      transparent 17%
+    );
+
+  filter: blur(9px);
+  opacity: 0.85;
+}
+
+.earth-atmosphere {
+  position: absolute;
+  inset: 0;
+
+  border-radius: 50%;
+
+  box-shadow:
+    inset 0 0 25px rgba(116, 204, 255, 0.6),
+    inset 0 0 55px rgba(0, 0, 0, 0.7);
+}
+
+/* Glass reflection */
+
+.glass-reflection {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+
+  border-radius: 50%;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255,255,255,0.10),
+      transparent 24%,
+      transparent 72%,
+      rgba(255,255,255,0.07)
+    );
+}
+
+/* =========================================
+   METAL RIM AND BOLTS
+   ========================================= */
+
+.window-rim {
+  position: absolute;
+  inset: 0;
+
+  border-radius: 50%;
+  pointer-events: none;
+
+  box-shadow:
+    inset 0 0 0 2px rgba(220, 230, 235, 0.38),
+    inset 0 0 0 5px rgba(10, 15, 20, 0.9),
+    inset 0 0 0 7px rgba(155, 169, 178, 0.25);
+}
+
+.window-bolts {
+  position: absolute;
+  inset: 1.5%;
+
+  border-radius: 50%;
+  pointer-events: none;
+
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 8deg,
+    rgba(190, 200, 205, 0.85) 8.2deg 8.8deg,
+    transparent 9deg 15deg
+  );
+
+  mask: radial-gradient(
+    circle,
+    transparent 0 91%,
+    #000 91.5% 94%,
+    transparent 94.5%
+  );
+}
+
+/* =========================================
+   TELEMETRY
+   ========================================= */
+
+.telemetry-panel {
+  position: absolute;
+  z-index: 15;
+
+  top: 90px;
+  right: 25px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 145px;
+  padding: 17px;
+
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  backdrop-filter: blur(12px);
+}
+
+.telemetry-item {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 5px;
+}
+
+.telemetry-label {
+  grid-column: 1 / -1;
+  margin-bottom: 5px;
+
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.telemetry-item strong {
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-item small {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* =========================================
+   VIEW LABEL
+   ========================================= */
+
+.view-label {
+  position: absolute;
+  z-index: 10;
+
+  left: 30px;
+  bottom: 115px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.view-label-title {
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.view-label-subtitle {
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+/* =========================================
+   BOTTOM CONTROL PANEL
+   ========================================= */
+
+.control-panel {
+  position: absolute;
+  z-index: 20;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 18px 30px 22px;
+
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.88),
+    rgba(0, 0, 0, 0.45),
+    transparent
+  );
+}
+
+.time-display {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-label {
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.time-display strong {
+  font-size: 19px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-width: 76px;
+  height: 36px;
+  padding: 0 13px;
+
+  color: #c3d1dc;
+  background: rgba(25, 38, 51, 0.65);
+
+  border: 1px solid var(--border);
+  border-radius: 4px;
+
+  font-size: 10px;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.control-button:hover {
+  background: rgba(80, 120, 155, 0.3);
+  border-color: rgba(119, 200, 245, 0.65);
+}
+
+.control-button.active {
+  color: var(--green);
+  border-color: rgba(109, 230, 160, 0.5);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.connection-indicator {
+  background: #8793a0;
+  box-shadow: none;
+}
+
+/* =========================================
+   CAPTION
+   ========================================= */
+
+.screen-caption {
+  position: absolute;
+  z-index: 10;
+
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%);
+
+  color: rgba(220, 232, 240, 0.45);
+
+  font-size: 8px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   RESPONSIVE — TABLETS
+   ========================================= */
+
+@media (max-width: 900px) {
+
+  .window-outer {
+    width: min(72vh, 78vw, 700px);
+  }
+
+  .telemetry-panel {
+    top: 85px;
+    right: 15px;
+    min-width: 120px;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .telemetry-item strong {
+    font-size: 15px;
+  }
+
+  .control-panel {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+  .orbit-app {
+    min-height: 420px;
+  }
+
+  .top-panel {
+    padding: 14px 15px;
+  }
+
+  .brand-symbol {
+    width: 31px;
+    height: 31px;
+    font-size: 20px;
+  }
+
+  .brand-name {
+    font-size: 16px;
+  }
+
+  .brand-subtitle {
+    font-size: 8px;
+  }
+
+  .mission-status {
+    font-size: 8px;
+  }
+
+  .cupola-container {
+    padding: 85px 8px 120px;
+  }
+
+  .window-outer {
+    width: min(85vw, 66vh);
+  }
+
+  .telemetry-panel {
+    top: auto;
+    right: 10px;
+    bottom: 118px;
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px 13px;
+
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .telemetry-item strong {
+    font-size: 13px;
+  }
+
+  .telemetry-label {
+    font-size: 7px;
+    margin-bottom: 3px;
+  }
+
+  .view-label {
+    left: 14px;
+    bottom: 128px;
+  }
+
+  .view-label-title {
+    font-size: 10px;
+  }
+
+  .view-label-subtitle {
+    font-size: 7px;
+  }
+
+  .control-panel {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 12px 10px 15px;
+  }
+
+  .time-display {
+    display: none;
+  }
+
+  .playback-controls {
+    order: 1;
+  }
+
+  .control-button {
+    min-width: 67px;
+    height: 33px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .connection-status {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+    font-size: 8px;
+  }
+
+  .screen-caption {
+    display: none;
+  }
+
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
