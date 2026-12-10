@@ -1,90 +1,335 @@
 
 /* =========================================
-   ORBIT — 3D EARTH AND CUPOLA CAMERA
-   Three.js rendering
+   ORBIT — EARTH RENDERER
+   Three.js scene and Earth visualization
    ========================================= */
 
 import * as THREE from
   "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
-const EARTH_RADIUS = 6371;
+import {
+  createCupolaCamera,
+  updateCupolaCamera
+} from "./camera.js";
+
+import {
+  createLighting
+} from "./lighting.js";
+
+const EARTH_RADIUS_KM = 6371;
 
 const TEXTURES = {
-  day: "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg",
+  day:
+    "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg",
 
-  clouds: "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png",
+  clouds:
+    "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png",
 
-  night: "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_lights_2048.png"
+  night:
+    "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_lights_2048.png"
 };
 
 let scene;
 let camera;
 let renderer;
 
+let earthRoot;
 let earth;
 let clouds;
-let atmosphere;
-let sunLight;
 let nightLights;
+let atmosphere;
+
+let lighting;
 
 let initialized = false;
 
 const textureLoader = new THREE.TextureLoader();
 
-function loadTexture(url) {
+/* =========================================
+   TEXTURE LOADING
+   ========================================= */
+
+function loadTexture(url, optional = false) {
   return new Promise((resolve, reject) => {
-    textureLoader.load(url, resolve, undefined, reject);
+    textureLoader.load(
+      url,
+      texture => resolve(texture),
+      undefined,
+      error => {
+        if (optional) {
+          console.warn("[ORBIT] Optional texture unavailable:", url);
+          resolve(null);
+        } else {
+          reject(error);
+        }
+      }
+    );
   });
 }
 
 /* =========================================
-   SUN POSITION
-   Approximate geocentric solar direction
+   STAR FIELD
    ========================================= */
 
-function getSunDirection(date) {
-  const jd = date.getTime() / 86400000 + 2440587.5;
-  const n = jd - 2451545.0;
+function createStarField() {
+  const geometry = new THREE.BufferGeometry();
+  const positions = [];
 
-  const meanLongitude =
-    THREE.MathUtils.degToRad((280.460 + 0.9856474 * n) % 360);
+  for (let i = 0; i < 3000; i++) {
+    const radius = 30 + Math.random() * 30;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
 
-  const meanAnomaly =
-    THREE.MathUtils.degToRad((357.528 + 0.9856003 * n) % 360);
+    positions.push(
+      radius * Math.sin(phi) * Math.cos(theta),
+      radius * Math.cos(phi),
+      radius * Math.sin(phi) * Math.sin(theta)
+    );
+  }
 
-  const eclipticLongitude =
-    meanLongitude +
-    THREE.MathUtils.degToRad(1.915) * Math.sin(meanAnomaly) +
-    THREE.MathUtils.degToRad(0.020) * Math.sin(2 * meanAnomaly);
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
 
-  const obliquity = THREE.MathUtils.degToRad(23.439 - 0.0000004 * n);
+  const material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.045,
+    transparent: true,
+    opacity: 0.85,
+    sizeAttenuation: true
+  });
 
-  return new THREE.Vector3(
-    Math.cos(eclipticLongitude),
-    Math.cos(obliquity) * Math.sin(eclipticLongitude),
-    Math.sin(obliquity) * Math.sin(eclipticLongitude)
-  ).normalize();
+  scene.add(new THREE.Points(geometry, material));
 }
 
 /* =========================================
-   EARTH INITIALIZATION
+   EARTH ROTATION GROUP
+   ========================================= */
+
+function createEarthGroup() {
+  earthRoot = new THREE.Group();
+  scene.add(earthRoot);
+}
+
+/* =========================================
+   EARTH SURFACE
+   ========================================= */
+
+function createEarthSurface(texture) {
+  const geometry = new THREE.SphereGeometry(
+    1,
+    192,
+    128
+  );
+
+  const material = new THREE.MeshPhongMaterial({
+    map: texture,
+    shininess: 8,
+    specular: new THREE.Color(0x263b50)
+  });
+
+  earth = new THREE.Mesh(geometry, material);
+
+  // Align the geographic north axis with ECI Z.
+  earth.rotation.x = Math.PI / 2;
+
+  earthRoot.add(earth);
+}
+
+/* =========================================
+   NIGHT LIGHTS
+   ========================================= */
+
+function createNightLights(texture) {
+  if (!texture) return;
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      map: { value: texture },
+      sunDirection: {
+        value: new THREE.Vector3(1, 0, 0)
+      },
+      intensity: { value: 1.0 }
+    },
+
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+
+      void main() {
+        vUv = uv;
+
+        vWorldNormal = normalize(
+          mat3(modelMatrix) * normal
+        );
+
+        gl_Position =
+          projectionMatrix *
+          modelViewMatrix *
+          vec4(position, 1.0);
+      }
+    `,
+
+    fragmentShader: `
+      uniform sampler2D map;
+      uniform vec3 sunDirection;
+      uniform float intensity;
+
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+
+      void main() {
+        vec4 city = texture2D(map, vUv);
+
+        float daylight = dot(
+          normalize(vWorldNormal),
+          normalize(sunDirection)
+        );
+
+        float nightMask =
+          1.0 - smoothstep(-0.08, 0.12, daylight);
+
+        float brightness = max(
+          max(city.r, city.g),
+          city.b
+        );
+
+        float alpha =
+          nightMask * brightness * intensity;
+
+        gl_FragColor = vec4(
+          city.rgb * intensity,
+          alpha
+        );
+      }
+    `,
+
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  nightLights = new THREE.Mesh(
+    new THREE.SphereGeometry(1.002, 192, 128),
+    material
+  );
+
+  nightLights.rotation.x = Math.PI / 2;
+  nightLights.renderOrder = 2;
+
+  earthRoot.add(nightLights);
+}
+
+/* =========================================
+   CLOUD LAYER
+   ========================================= */
+
+function createCloudLayer(texture) {
+  if (!texture) return;
+
+  const material = new THREE.MeshPhongMaterial({
+    map: texture,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.30,
+    depthWrite: false
+  });
+
+  clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(1.006, 192, 128),
+    material
+  );
+
+  clouds.rotation.x = Math.PI / 2;
+  clouds.renderOrder = 3;
+
+  earthRoot.add(clouds);
+}
+
+/* =========================================
+   ATMOSPHERE
+   ========================================= */
+
+function createAtmosphere() {
+  const material = new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 vNormalView;
+      varying vec3 vViewPosition;
+
+      void main() {
+        vec4 mvPosition =
+          modelViewMatrix * vec4(position, 1.0);
+
+        vNormalView = normalize(
+          normalMatrix * normal
+        );
+
+        vViewPosition = -mvPosition.xyz;
+
+        gl_Position =
+          projectionMatrix * mvPosition;
+      }
+    `,
+
+    fragmentShader: `
+      varying vec3 vNormalView;
+      varying vec3 vViewPosition;
+
+      void main() {
+        float viewDot = abs(
+          dot(
+            normalize(vNormalView),
+            normalize(vViewPosition)
+          )
+        );
+
+        float rim = pow(
+          1.0 - viewDot,
+          3.0
+        );
+
+        gl_FragColor = vec4(
+          0.12,
+          0.42,
+          0.95,
+          rim * 0.70
+        );
+      }
+    `,
+
+    side: THREE.BackSide,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.018, 128, 96),
+    material
+  );
+
+  atmosphere.rotation.x = Math.PI / 2;
+  atmosphere.renderOrder = 4;
+
+  earthRoot.add(atmosphere);
+}
+
+/* =========================================
+   INITIALIZE EARTH
    ========================================= */
 
 export async function initializeEarth(canvas) {
-
   if (!canvas) {
     throw new Error("Earth canvas not found");
   }
 
+  if (initialized) {
+    return true;
+  }
+
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x02050b);
-
-  camera = new THREE.PerspectiveCamera(
-    100,
-    1,
-    0.001,
-    100
-  );
 
   renderer = new THREE.WebGLRenderer({
     canvas,
@@ -99,167 +344,43 @@ export async function initializeEarth(canvas) {
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.35;
 
-  /* Lighting */
-
-  scene.add(new THREE.AmbientLight(0x7895bd, 0.35));
-
-  sunLight = new THREE.DirectionalLight(0xffffff, 3.0);
-  scene.add(sunLight);
-
-  /* Stars */
-
-  const starGeometry = new THREE.BufferGeometry();
-  const starPositions = [];
-
-  for (let i = 0; i < 2500; i++) {
-    const radius = 30 + Math.random() * 20;
-
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-
-    starPositions.push(
-      radius * Math.sin(phi) * Math.cos(theta),
-      radius * Math.cos(phi),
-      radius * Math.sin(phi) * Math.sin(theta)
-    );
-  }
-
-  starGeometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(starPositions, 3)
+  camera = createCupolaCamera(
+    THREE,
+    canvas.clientWidth / Math.max(canvas.clientHeight, 1)
   );
 
-  const starMaterial = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.055,
-    transparent: true,
-    opacity: 0.85,
-    sizeAttenuation: true
-  });
+  scene.add(camera);
 
-  scene.add(new THREE.Points(starGeometry, starMaterial));
+  lighting = createLighting(THREE, scene);
 
-  /* Load Earth textures */
+  createStarField();
 
+  // The daytime Earth texture is required.
+  // Clouds and city lights are optional.
   const [dayTexture, cloudTexture, nightTexture] =
     await Promise.all([
       loadTexture(TEXTURES.day),
-      loadTexture(TEXTURES.clouds),
-      loadTexture(TEXTURES.night)
+      loadTexture(TEXTURES.clouds, true),
+      loadTexture(TEXTURES.night, true)
     ]);
 
   dayTexture.colorSpace = THREE.SRGBColorSpace;
-  cloudTexture.colorSpace = THREE.SRGBColorSpace;
-  nightTexture.colorSpace = THREE.SRGBColorSpace;
 
-  /* Earth surface */
+  if (cloudTexture) {
+    cloudTexture.colorSpace = THREE.SRGBColorSpace;
+  }
 
-  const earthGeometry = new THREE.SphereGeometry(
-    1,
-    128,
-    96
-  );
+  if (nightTexture) {
+    nightTexture.colorSpace = THREE.SRGBColorSpace;
+  }
 
-  const earthMaterial = new THREE.MeshPhongMaterial({
-    map: dayTexture,
-    shininess: 12,
-    specular: new THREE.Color(0x223344)
-  });
-
-  earth = new THREE.Mesh(earthGeometry, earthMaterial);
-
-  /*
-   * Earth sphere uses Z as its polar axis.
-   * ECI coordinates are also represented in XYZ.
-   */
-
-  earth.rotation.x = Math.PI / 2;
-
-  scene.add(earth);
-
-  /* Night lights */
-
-  const nightMaterial = new THREE.MeshBasicMaterial({
-    map: nightTexture,
-    transparent: true,
-    opacity: 0.8,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-
-  nightLights = new THREE.Mesh(
-    new THREE.SphereGeometry(1.001, 128, 96),
-    nightMaterial
-  );
-
-  nightLights.rotation.x = Math.PI / 2;
-  scene.add(nightLights);
-
-  /* Clouds */
-
-  const cloudMaterial = new THREE.MeshPhongMaterial({
-    map: cloudTexture,
-    transparent: true,
-    opacity: 0.48,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-
-  clouds = new THREE.Mesh(
-    new THREE.SphereGeometry(1.003, 128, 96),
-    cloudMaterial
-  );
-
-  clouds.rotation.x = Math.PI / 2;
-  scene.add(clouds);
-
-  /* Atmospheric glow */
-
-  const atmosphereMaterial = new THREE.ShaderMaterial({
-    vertexShader: `
-      varying vec3 vNormal;
-
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-
-        gl_Position =
-          projectionMatrix *
-          modelViewMatrix *
-          vec4(position, 1.0);
-      }
-    `,
-
-    fragmentShader: `
-      varying vec3 vNormal;
-
-      void main() {
-        float intensity =
-          pow(0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
-
-        gl_FragColor = vec4(
-          0.16,
-          0.48,
-          0.95,
-          intensity * 0.65
-        );
-      }
-    `,
-
-    blending: THREE.AdditiveBlending,
-    side: THREE.BackSide,
-    transparent: true,
-    depthWrite: false
-  });
-
-  atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.018, 96, 64),
-    atmosphereMaterial
-  );
-
-  atmosphere.rotation.x = Math.PI / 2;
-  scene.add(atmosphere);
+  createEarthGroup();
+  createEarthSurface(dayTexture);
+  createNightLights(nightTexture);
+  createCloudLayer(cloudTexture);
+  createAtmosphere();
 
   resizeEarth();
 
@@ -271,81 +392,28 @@ export async function initializeEarth(canvas) {
 }
 
 /* =========================================
-   UPDATE CAMERA AND EARTH
+   UPDATE EARTH AND CAMERA
    ========================================= */
 
 export function updateEarth(orbitData, date = new Date()) {
-
   if (!initialized || !orbitData) return;
 
-  const p = orbitData.position;
-  const v = orbitData.velocity;
+  // Update camera from current ISS position.
+  updateCupolaCamera(THREE, camera, orbitData);
 
-  /*
-   * Convert ISS ECI position from km
-   * to Earth-radius units.
-   */
-
-  const position = new THREE.Vector3(
-    p.x / EARTH_RADIUS,
-    p.y / EARTH_RADIUS,
-    p.z / EARTH_RADIUS
-  );
-
-  const velocity = new THREE.Vector3(
-    v.x,
-    v.y,
-    v.z
-  ).normalize();
-
-  /*
-   * Camera is located at the ISS.
-   * It looks toward the center of Earth.
-   */
-
-  camera.position.copy(position);
-
-  const directionToEarth = position.clone().negate().normalize();
-
-  /*
-   * Approximate station orientation:
-   * velocity determines the vertical screen direction.
-   */
-
-  const screenUp = velocity
-    .clone()
-    .addScaledVector(
-      directionToEarth,
-      -velocity.dot(directionToEarth)
-    );
-
-  if (screenUp.lengthSq() > 0.000001) {
-    camera.up.copy(screenUp.normalize());
-  } else {
-    camera.up.set(0, 0, 1);
-  }
-
-  camera.lookAt(0, 0, 0);
-
-  /*
-   * Earth rotates in the inertial ECI frame.
-   * GMST is supplied by the orbital calculation.
-   */
-
+  // Rotate Earth from ECI to its current inertial orientation.
   if (Number.isFinite(orbitData.gmst)) {
-    const rotation = orbitData.gmst;
-
-    earth.rotation.z = rotation;
-    clouds.rotation.z = rotation;
-    nightLights.rotation.z = rotation;
-    atmosphere.rotation.z = rotation;
+    earthRoot.rotation.z = orbitData.gmst;
   }
 
-  /* Update sunlight */
+  // Update solar direction and illumination.
+  const sunDirection = lighting.update(date);
 
-  const sunDirection = getSunDirection(date);
-
-  sunLight.position.copy(sunDirection.multiplyScalar(10));
+  if (nightLights) {
+    nightLights.material.uniforms.sunDirection.value.copy(
+      sunDirection
+    );
+  }
 
   renderer.render(scene, camera);
 }
@@ -355,7 +423,6 @@ export function updateEarth(orbitData, date = new Date()) {
    ========================================= */
 
 export function resizeEarth() {
-
   if (!renderer || !camera) return;
 
   const canvas = renderer.domElement;
@@ -376,24 +443,55 @@ export function resizeEarth() {
    ========================================= */
 
 export function destroyEarth() {
-
   if (!initialized) return;
 
-  renderer.dispose();
+  const disposedTextures = new Set();
 
   scene.traverse(object => {
     if (object.geometry) {
       object.geometry.dispose();
     }
 
-    if (object.material) {
-      const materials = Array.isArray(object.material)
-        ? object.material
-        : [object.material];
+    if (!object.material) return;
 
-      materials.forEach(material => material.dispose());
-    }
+    const materials = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+
+    materials.forEach(material => {
+      for (const value of Object.values(material)) {
+        if (value && value.isTexture && !disposedTextures.has(value)) {
+          value.dispose();
+          disposedTextures.add(value);
+        }
+      }
+
+      if (material.uniforms) {
+        for (const uniform of Object.values(material.uniforms)) {
+          const value = uniform?.value;
+
+          if (value?.isTexture && !disposedTextures.has(value)) {
+            value.dispose();
+            disposedTextures.add(value);
+          }
+        }
+      }
+
+      material.dispose();
+    });
   });
 
+  renderer.dispose();
+
   initialized = false;
+
+  scene = null;
+  camera = null;
+  renderer = null;
+  earthRoot = null;
+  earth = null;
+  clouds = null;
+  nightLights = null;
+  atmosphere = null;
+  lighting = null;
 }
