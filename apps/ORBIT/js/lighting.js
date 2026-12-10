@@ -5,14 +5,18 @@
    ========================================= */
 
 export function createLighting(THREE, scene) {
- const ambient = new THREE.HemisphereLight(
-  0xb5d5ff,
-  0x26364d,
-  0.65
-);
 
-scene.add(ambient);
+  // Soft ambient illumination.
+  // Prevents the night side from becoming completely black.
+  const ambient = new THREE.HemisphereLight(
+    0xb5d5ff,
+    0x182338,
+    0.55
+  );
 
+  scene.add(ambient);
+
+  // Direct sunlight.
   const sunLight = new THREE.DirectionalLight(
     0xffffff,
     3.0
@@ -27,6 +31,7 @@ scene.add(ambient);
   const sunDirection = new THREE.Vector3(1, 0, 0);
 
   function calculateSunDirection(date) {
+
     const jd =
       date.getTime() / 86400000 + 2440587.5;
 
@@ -59,6 +64,7 @@ scene.add(ambient);
   }
 
   function update(date) {
+
     sunDirection.copy(calculateSunDirection(date));
 
     sunLight.position
