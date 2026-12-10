@@ -5,13 +5,13 @@
    ========================================= */
 
 export function createLighting(THREE, scene) {
-  const ambient = new THREE.HemisphereLight(
-    0x9bbce5,
-    0x101827,
-    0.22
-  );
+ const ambient = new THREE.HemisphereLight(
+  0xb5d5ff,
+  0x26364d,
+  0.65
+);
 
-  scene.add(ambient);
+scene.add(ambient);
 
   const sunLight = new THREE.DirectionalLight(
     0xffffff,
