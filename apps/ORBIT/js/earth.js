@@ -519,9 +519,9 @@ export async function initializeEarth(canvas) {
   clouds = new THREE.Mesh(
 
     new THREE.SphereGeometry(
-      1.004,
-      192,
-      128
+      1.008,
+      96,
+      64
     ),
 
     cloudMaterial
