@@ -5,7 +5,6 @@
    ========================================= */
 
 const EARTH_RADIUS_KM = 6371;
-const VIEW_ANGLE = THREE_PLACEHOLDER;
 
 export function createCupolaCamera(THREE, aspect = 1) {
   const camera = new THREE.PerspectiveCamera(
