@@ -285,11 +285,10 @@ function createAtmosphere() {
         float alpha = intensity * 0.65;
 
         gl_FragColor = vec4(
-          0.12,
-          0.42,
-          0.95,
-          alpha
-        );
+    0.12,
+    0.38,
+    0.75,
+    intensity * 0.22);
 
       }
 
