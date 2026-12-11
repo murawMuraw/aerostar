@@ -1,7 +1,8 @@
 
 /* =========================================
    ORBIT — EARTH RENDERER
-   Three.js scene and Earth visualization
+   Three.js
+   Earth-fixed coordinate system
    ========================================= */
 
 import * as THREE from
@@ -16,9 +17,9 @@ import {
   createLighting
 } from "./lighting.js";
 
-const EARTH_RADIUS_KM = 6371;
 
 const TEXTURES = {
+
   day:
     "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg",
 
@@ -27,137 +28,138 @@ const TEXTURES = {
 
   night:
     "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_lights_2048.png"
+
 };
 
-let scene;
-let camera;
-let renderer;
 
-let earthRoot;
-let earth;
-let clouds;
-let nightLights;
-let atmosphere;
+/* =========================================
+   MODULE STATE
+   ========================================= */
 
-let lighting;
+let scene = null;
+let camera = null;
+let renderer = null;
+
+let earth = null;
+let clouds = null;
+let nightLights = null;
+let atmosphere = null;
+
+let lighting = null;
 
 let initialized = false;
 
 const textureLoader = new THREE.TextureLoader();
 
+
 /* =========================================
-   TEXTURE LOADING
+   TEXTURE LOADER
    ========================================= */
 
-function loadTexture(url, optional = false) {
+function loadTexture(url) {
+
   return new Promise((resolve, reject) => {
+
     textureLoader.load(
       url,
-      texture => resolve(texture),
+      resolve,
       undefined,
-      error => {
-        if (optional) {
-          console.warn("[ORBIT] Optional texture unavailable:", url);
-          resolve(null);
-        } else {
-          reject(error);
-        }
-      }
+      reject
     );
+
   });
+
 }
 
+
 /* =========================================
-   STAR FIELD
+   STARS
    ========================================= */
 
-function createStarField() {
+function createStars() {
+
   const geometry = new THREE.BufferGeometry();
+
   const positions = [];
 
-  for (let i = 0; i < 3000; i++) {
-    const radius = 30 + Math.random() * 30;
+  for (let i = 0; i < 2500; i++) {
+
+    const radius = 30 + Math.random() * 20;
+
     const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
+
+    const phi = Math.acos(
+      2 * Math.random() - 1
+    );
 
     positions.push(
       radius * Math.sin(phi) * Math.cos(theta),
       radius * Math.cos(phi),
       radius * Math.sin(phi) * Math.sin(theta)
     );
+
   }
 
   geometry.setAttribute(
     "position",
-    new THREE.Float32BufferAttribute(positions, 3)
+    new THREE.Float32BufferAttribute(
+      positions,
+      3
+    )
   );
 
   const material = new THREE.PointsMaterial({
+
     color: 0xffffff,
-    size: 0.045,
+
+    size: 0.055,
+
     transparent: true,
+
     opacity: 0.85,
+
     sizeAttenuation: true
+
   });
 
-  scene.add(new THREE.Points(geometry, material));
-}
-
-/* =========================================
-   EARTH ROTATION GROUP
-   ========================================= */
-
-function createEarthGroup() {
-  earthRoot = new THREE.Group();
-  scene.add(earthRoot);
-}
-
-/* =========================================
-   EARTH SURFACE
-   ========================================= */
-
-function createEarthSurface(texture) {
-  const geometry = new THREE.SphereGeometry(
-    1,
-    192,
-    128
+  const stars = new THREE.Points(
+    geometry,
+    material
   );
 
-  const material = new THREE.MeshPhongMaterial({
-    map: texture,
-    shininess: 8,
-    specular: new THREE.Color(0x263b50)
-  });
+  scene.add(stars);
 
-  earth = new THREE.Mesh(geometry, material);
-
-  // Align the geographic north axis with ECI Z.
-  earth.rotation.x = Math.PI / 2;
-
-  earthRoot.add(earth);
 }
 
+
 /* =========================================
-   NIGHT LIGHTS
+   NIGHT LIGHTS SHADER
+   Only visible on the dark side of Earth
    ========================================= */
 
-function createNightLights(texture) {
-  if (!texture) return;
+function createNightMaterial(texture) {
 
-  const material = new THREE.ShaderMaterial({
+  return new THREE.ShaderMaterial({
+
     uniforms: {
-      map: { value: texture },
+
+      nightMap: {
+        value: texture
+      },
+
       sunDirection: {
         value: new THREE.Vector3(1, 0, 0)
-      },
-      intensity: { value: 1.0 }
+      }
+
     },
 
     vertexShader: `
+
       varying vec2 vUv;
       varying vec3 vWorldNormal;
 
       void main() {
+
         vUv = uv;
 
         vWorldNormal = normalize(
@@ -168,100 +170,86 @@ function createNightLights(texture) {
           projectionMatrix *
           modelViewMatrix *
           vec4(position, 1.0);
+
       }
+
     `,
 
     fragmentShader: `
-      uniform sampler2D map;
+
+      uniform sampler2D nightMap;
       uniform vec3 sunDirection;
-      uniform float intensity;
 
       varying vec2 vUv;
       varying vec3 vWorldNormal;
 
       void main() {
-        vec4 city = texture2D(map, vUv);
+
+        vec3 lightTexture = texture2D(
+          nightMap,
+          vUv
+        ).rgb;
 
         float daylight = dot(
           normalize(vWorldNormal),
           normalize(sunDirection)
         );
 
-        float nightMask =
-          1.0 - smoothstep(-0.08, 0.12, daylight);
+        float nightFactor = 1.0 - smoothstep(
+          -0.18,
+          0.12,
+          daylight
+        );
 
         float brightness = max(
-          max(city.r, city.g),
-          city.b
+          max(lightTexture.r, lightTexture.g),
+          lightTexture.b
         );
 
         float alpha =
-          nightMask * brightness * intensity;
+          brightness *
+          nightFactor *
+          0.9;
 
         gl_FragColor = vec4(
-          city.rgb * intensity,
+          lightTexture * 1.5,
           alpha
         );
+
       }
+
     `,
 
     transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
 
-  nightLights = new THREE.Mesh(
-    new THREE.SphereGeometry(1.002, 192, 128),
-    material
-  );
+    blending: THREE.AdditiveBlending,
 
-  nightLights.rotation.x = Math.PI / 2;
-  nightLights.renderOrder = 2;
-
-  earthRoot.add(nightLights);
-}
-
-/* =========================================
-   CLOUD LAYER
-   ========================================= */
-
-function createCloudLayer(texture) {
-  if (!texture) return;
-
-  const material = new THREE.MeshPhongMaterial({
-    map: texture,
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.30,
     depthWrite: false
+
   });
 
-  clouds = new THREE.Mesh(
-    new THREE.SphereGeometry(1.006, 192, 128),
-    material
-  );
-
-  clouds.rotation.x = Math.PI / 2;
-  clouds.renderOrder = 3;
-
-  earthRoot.add(clouds);
 }
+
 
 /* =========================================
    ATMOSPHERE
    ========================================= */
 
 function createAtmosphere() {
+
   const material = new THREE.ShaderMaterial({
+
     vertexShader: `
-      varying vec3 vNormalView;
+
+      varying vec3 vNormal;
       varying vec3 vViewPosition;
 
       void main() {
+
         vec4 mvPosition =
           modelViewMatrix * vec4(position, 1.0);
 
-        vNormalView = normalize(
+        vNormal = normalize(
           normalMatrix * normal
         );
 
@@ -269,229 +257,447 @@ function createAtmosphere() {
 
         gl_Position =
           projectionMatrix * mvPosition;
+
       }
+
     `,
 
     fragmentShader: `
-      varying vec3 vNormalView;
+
+      varying vec3 vNormal;
       varying vec3 vViewPosition;
 
       void main() {
-        float viewDot = abs(
-          dot(
-            normalize(vNormalView),
-            normalize(vViewPosition)
-          )
+
+        vec3 normal = normalize(vNormal);
+
+        vec3 viewDirection = normalize(
+          vViewPosition
         );
 
-        float rim = pow(
-          1.0 - viewDot,
-          3.0
+        float rim = 1.0 - max(
+          dot(normal, viewDirection),
+          0.0
         );
+
+        float intensity = pow(rim, 3.0);
+
+        float alpha = intensity * 0.65;
 
         gl_FragColor = vec4(
           0.12,
           0.42,
           0.95,
-          rim * 0.70
+          alpha
         );
+
       }
+
     `,
 
     side: THREE.BackSide,
+
     transparent: true,
+
     blending: THREE.AdditiveBlending,
+
     depthWrite: false
+
   });
 
   atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.018, 128, 96),
+
+    new THREE.SphereGeometry(
+      1.018,
+      128,
+      96
+    ),
+
     material
+
   );
 
-  atmosphere.rotation.x = Math.PI / 2;
-  atmosphere.renderOrder = 4;
+  scene.add(atmosphere);
 
-  earthRoot.add(atmosphere);
 }
+
 
 /* =========================================
    INITIALIZE EARTH
    ========================================= */
 
 export async function initializeEarth(canvas) {
+
   if (!canvas) {
-    throw new Error("Earth canvas not found");
+
+    throw new Error(
+      "ORBIT: canvas not found"
+    );
+
   }
 
   if (initialized) {
+
     return true;
+
   }
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x02050b);
 
-  renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance"
-  });
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio || 1, 2)
+  scene.background = new THREE.Color(
+    0x02050b
   );
-
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
 
   camera = createCupolaCamera(
     THREE,
-    canvas.clientWidth / Math.max(canvas.clientHeight, 1)
+    1
   );
 
-  scene.add(camera);
+  renderer = new THREE.WebGLRenderer({
 
-  lighting = createLighting(THREE, scene);
+    canvas,
 
-  createStarField();
+    antialias: true,
 
-  // The daytime Earth texture is required.
-  // Clouds and city lights are optional.
-  const [dayTexture, cloudTexture, nightTexture] =
-    await Promise.all([
+    alpha: false,
+
+    powerPreference: "high-performance"
+
+  });
+
+  renderer.setPixelRatio(
+    Math.min(
+      window.devicePixelRatio || 1,
+      2
+    )
+  );
+
+  renderer.outputColorSpace =
+    THREE.SRGBColorSpace;
+
+  renderer.toneMapping =
+    THREE.ACESFilmicToneMapping;
+
+  renderer.toneMappingExposure = 1.15;
+
+
+  /* Lighting */
+
+  lighting = createLighting(
+    THREE,
+    scene
+  );
+
+
+  /* Stars */
+
+  createStars();
+
+
+  /* Load textures */
+
+  let dayTexture;
+  let cloudTexture;
+  let nightTexture;
+
+  try {
+
+    [
+      dayTexture,
+      cloudTexture,
+      nightTexture
+    ] = await Promise.all([
+
       loadTexture(TEXTURES.day),
-      loadTexture(TEXTURES.clouds, true),
-      loadTexture(TEXTURES.night, true)
+
+      loadTexture(TEXTURES.clouds),
+
+      loadTexture(TEXTURES.night)
+
     ]);
 
-  dayTexture.colorSpace = THREE.SRGBColorSpace;
+  } catch (error) {
 
-  if (cloudTexture) {
-    cloudTexture.colorSpace = THREE.SRGBColorSpace;
+    console.error(
+      "[ORBIT] Texture loading failed:",
+      error
+    );
+
+    throw error;
+
   }
 
-  if (nightTexture) {
-    nightTexture.colorSpace = THREE.SRGBColorSpace;
-  }
 
-  createEarthGroup();
-  createEarthSurface(dayTexture);
-  createNightLights(nightTexture);
-  createCloudLayer(cloudTexture);
+  dayTexture.colorSpace =
+    THREE.SRGBColorSpace;
+
+  cloudTexture.colorSpace =
+    THREE.SRGBColorSpace;
+
+  nightTexture.colorSpace =
+    THREE.SRGBColorSpace;
+
+
+  /* =====================================
+     EARTH SURFACE
+     ===================================== */
+
+  const earthGeometry =
+    new THREE.SphereGeometry(
+      1,
+      192,
+      128
+    );
+
+  const earthMaterial =
+    new THREE.MeshPhongMaterial({
+
+      map: dayTexture,
+
+      shininess: 8,
+
+      specular: new THREE.Color(
+        0x223344
+      )
+
+    });
+
+  earth = new THREE.Mesh(
+    earthGeometry,
+    earthMaterial
+  );
+
+  /*
+   * SphereGeometry default orientation:
+   * Y axis = north pole.
+   *
+   * The Earth-fixed coordinates are mapped
+   * to the same Three.js orientation.
+   */
+
+  scene.add(earth);
+
+
+  /* =====================================
+     NIGHT LIGHTS
+     ===================================== */
+
+  nightLights = new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+      1.0015,
+      192,
+      128
+    ),
+
+    createNightMaterial(nightTexture)
+
+  );
+
+  scene.add(nightLights);
+
+
+  /* =====================================
+     CLOUDS
+     ===================================== */
+
+  const cloudMaterial =
+    new THREE.MeshPhongMaterial({
+
+      map: cloudTexture,
+
+      transparent: true,
+
+      opacity: 0.38,
+
+      depthWrite: false,
+
+      side: THREE.DoubleSide
+
+    });
+
+  clouds = new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+      1.004,
+      192,
+      128
+    ),
+
+    cloudMaterial
+
+  );
+
+  scene.add(clouds);
+
+
+  /* =====================================
+     ATMOSPHERE
+     ===================================== */
+
   createAtmosphere();
+
+
+  /* Resize */
 
   resizeEarth();
 
   initialized = true;
 
-  console.info("[ORBIT] Earth renderer initialized");
+  console.info(
+    "[ORBIT] Earth renderer initialized"
+  );
 
   return true;
+
 }
+
 
 /* =========================================
-   UPDATE EARTH AND CAMERA
+   UPDATE EARTH
    ========================================= */
 
-export function updateEarth(orbitData, date = new Date()) {
-  if (!initialized || !orbitData) return;
+export function updateEarth(
+  orbitData,
+  date = new Date()
+) {
 
-  // Update camera from current ISS position.
-  updateCupolaCamera(THREE, camera, orbitData);
+  if (
+    !initialized ||
+    !orbitData ||
+    !Number.isFinite(orbitData.gmst)
+  ) {
 
-  // Rotate Earth from ECI to its current inertial orientation.
-  if (Number.isFinite(orbitData.gmst)) {
-    earthRoot.rotation.z = orbitData.gmst;
+    return;
+
   }
 
-  // Update solar direction and illumination.
-  const sunDirection = lighting.update(date);
 
-  if (nightLights) {
-    nightLights.material.uniforms.sunDirection.value.copy(
-      sunDirection
-    );
-  }
+  /* Update ISS camera */
 
-  renderer.render(scene, camera);
+  updateCupolaCamera(
+    THREE,
+    camera,
+    orbitData
+  );
+
+
+  /* Update sunlight */
+
+  const sunDirection = lighting.update(
+    date,
+    orbitData.gmst
+  );
+
+
+  /* Update night lights */
+
+  nightLights.material.uniforms
+    .sunDirection.value
+    .copy(sunDirection);
+
+
+  /* Render */
+
+  renderer.render(
+    scene,
+    camera
+  );
+
 }
+
 
 /* =========================================
    RESIZE
    ========================================= */
 
 export function resizeEarth() {
-  if (!renderer || !camera) return;
+
+  if (!renderer || !camera) {
+
+    return;
+
+  }
 
   const canvas = renderer.domElement;
 
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
 
-  if (!width || !height) return;
+  if (!width || !height) {
+
+    return;
+
+  }
 
   camera.aspect = width / height;
+
   camera.updateProjectionMatrix();
 
-  renderer.setSize(width, height, false);
+  renderer.setSize(
+    width,
+    height,
+    false
+  );
+
 }
+
 
 /* =========================================
    CLEANUP
    ========================================= */
 
 export function destroyEarth() {
-  if (!initialized) return;
 
-  const disposedTextures = new Set();
+  if (!initialized) {
+
+    return;
+
+  }
 
   scene.traverse(object => {
+
     if (object.geometry) {
+
       object.geometry.dispose();
+
     }
 
-    if (!object.material) return;
+    if (object.material) {
 
-    const materials = Array.isArray(object.material)
-      ? object.material
-      : [object.material];
+      const materials = Array.isArray(
+        object.material
+      )
+        ? object.material
+        : [object.material];
 
-    materials.forEach(material => {
-      for (const value of Object.values(material)) {
-        if (value && value.isTexture && !disposedTextures.has(value)) {
-          value.dispose();
-          disposedTextures.add(value);
-        }
-      }
+      materials.forEach(material => {
 
-      if (material.uniforms) {
-        for (const uniform of Object.values(material.uniforms)) {
-          const value = uniform?.value;
+        material.dispose();
 
-          if (value?.isTexture && !disposedTextures.has(value)) {
-            value.dispose();
-            disposedTextures.add(value);
-          }
-        }
-      }
+      });
 
-      material.dispose();
-    });
+    }
+
   });
 
   renderer.dispose();
 
-  initialized = false;
-
   scene = null;
   camera = null;
   renderer = null;
-  earthRoot = null;
+
   earth = null;
   clouds = null;
   nightLights = null;
   atmosphere = null;
+
   lighting = null;
+
+  initialized = false;
+
+  console.info(
+    "[ORBIT] Earth renderer destroyed"
+  );
+
 }
