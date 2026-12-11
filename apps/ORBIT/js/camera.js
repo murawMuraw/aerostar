@@ -47,7 +47,7 @@ export function updateCupolaCamera(THREE, camera, orbitData) {
     .normalize();
 
   // Наклоняем взгляд вперёд относительно надира.
-  const angle = THREE.MathUtils.degToRad(48);
+  const angle = THREE.MathUtils.degToRad(12);
 
   const viewDirection = nadir
     .clone()
