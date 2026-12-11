@@ -4,19 +4,98 @@
    Sun position and Earth illumination
    ========================================= */
 
+function calculateSunECI(THREE, date) {
+
+  const jd =
+    date.getTime() / 86400000 + 2440587.5;
+
+  const n = jd - 2451545.0;
+
+  const meanLongitude = THREE.MathUtils.degToRad(
+    (280.460 + 0.9856474 * n) % 360
+  );
+
+  const meanAnomaly = THREE.MathUtils.degToRad(
+    (357.528 + 0.9856003 * n) % 360
+  );
+
+  const eclipticLongitude =
+    meanLongitude +
+    THREE.MathUtils.degToRad(1.915) *
+      Math.sin(meanAnomaly) +
+    THREE.MathUtils.degToRad(0.020) *
+      Math.sin(2 * meanAnomaly);
+
+  const obliquity = THREE.MathUtils.degToRad(
+    23.439 - 0.0000004 * n
+  );
+
+  return new THREE.Vector3(
+    Math.cos(eclipticLongitude),
+
+    Math.cos(obliquity) *
+      Math.sin(eclipticLongitude),
+
+    Math.sin(obliquity) *
+      Math.sin(eclipticLongitude)
+
+  ).normalize();
+}
+
+/* =========================================
+   ECI -> EARTH FIXED -> THREE.JS
+   ========================================= */
+
+function sunToEarthFixed(THREE, sunECI, gmst) {
+
+  const cosG = Math.cos(gmst);
+  const sinG = Math.sin(gmst);
+
+  const x =
+    cosG * sunECI.x +
+    sinG * sunECI.y;
+
+  const y =
+    -sinG * sunECI.x +
+    cosG * sunECI.y;
+
+  const z = sunECI.z;
+
+  return new THREE.Vector3(
+    x,
+    z,
+    y
+  ).normalize();
+}
+
+/* =========================================
+   CREATE LIGHTING
+   ========================================= */
+
 export function createLighting(THREE, scene) {
 
-  // Soft ambient illumination.
-  // Prevents the night side from becoming completely black.
-  const ambient = new THREE.HemisphereLight(
-    0xb5d5ff,
-    0x182338,
-    0.55
+  // Very weak background illumination.
+  // Avoid excessive brightness on the night side.
+
+  const ambient = new THREE.AmbientLight(
+    0x8094b5,
+    0.16
   );
 
   scene.add(ambient);
 
-  // Direct sunlight.
+  // Hemisphere illumination
+
+  const hemisphere = new THREE.HemisphereLight(
+    0x9bbce5,
+    0x101827,
+    0.12
+  );
+
+  scene.add(hemisphere);
+
+  // Sun
+
   const sunLight = new THREE.DirectionalLight(
     0xffffff,
     3.0
@@ -30,42 +109,24 @@ export function createLighting(THREE, scene) {
 
   const sunDirection = new THREE.Vector3(1, 0, 0);
 
-  function calculateSunDirection(date) {
+  /* =====================================
+     UPDATE SUN
+     ===================================== */
 
-    const jd =
-      date.getTime() / 86400000 + 2440587.5;
+  function update(date, gmst) {
 
-    const n = jd - 2451545.0;
-
-    const meanLongitude = THREE.MathUtils.degToRad(
-      (280.460 + 0.9856474 * n) % 360
+    const sunECI = calculateSunECI(
+      THREE,
+      date
     );
 
-    const meanAnomaly = THREE.MathUtils.degToRad(
-      (357.528 + 0.9856003 * n) % 360
+    sunDirection.copy(
+      sunToEarthFixed(
+        THREE,
+        sunECI,
+        gmst
+      )
     );
-
-    const eclipticLongitude =
-      meanLongitude +
-      THREE.MathUtils.degToRad(1.915) *
-        Math.sin(meanAnomaly) +
-      THREE.MathUtils.degToRad(0.020) *
-        Math.sin(2 * meanAnomaly);
-
-    const obliquity = THREE.MathUtils.degToRad(
-      23.439 - 0.0000004 * n
-    );
-
-    return new THREE.Vector3(
-      Math.cos(eclipticLongitude),
-      Math.cos(obliquity) * Math.sin(eclipticLongitude),
-      Math.sin(obliquity) * Math.sin(eclipticLongitude)
-    ).normalize();
-  }
-
-  function update(date) {
-
-    sunDirection.copy(calculateSunDirection(date));
 
     sunLight.position
       .copy(sunDirection)
@@ -81,6 +142,8 @@ export function createLighting(THREE, scene) {
   return {
     update,
     sunDirection,
-    sunLight
+    sunLight,
+    ambient,
+    hemisphere
   };
 }
