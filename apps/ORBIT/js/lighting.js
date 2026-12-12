@@ -2,10 +2,19 @@
 /* =========================================
    ORBIT — SOLAR LIGHTING
    Sun position and Earth illumination
+   Earth-fixed Three.js coordinate system
    ========================================= */
 
-function calculateSunECI(THREE, date) {
+import {
+  eciToThree
+} from "./coordinates.js";
 
+/*
+ * Approximate geocentric Sun position
+ * in equatorial inertial coordinates.
+ */
+
+function calculateSunECI(THREE, date) {
   const jd =
     date.getTime() / 86400000 + 2440587.5;
 
@@ -32,39 +41,10 @@ function calculateSunECI(THREE, date) {
 
   return new THREE.Vector3(
     Math.cos(eclipticLongitude),
-
     Math.cos(obliquity) *
       Math.sin(eclipticLongitude),
-
     Math.sin(obliquity) *
       Math.sin(eclipticLongitude)
-
-  ).normalize();
-}
-
-/* =========================================
-   ECI -> EARTH FIXED -> THREE.JS
-   ========================================= */
-
-function sunToEarthFixed(THREE, sunECI, gmst) {
-
-  const cosG = Math.cos(gmst);
-  const sinG = Math.sin(gmst);
-
-  const x =
-    cosG * sunECI.x +
-    sinG * sunECI.y;
-
-  const y =
-    -sinG * sunECI.x +
-    cosG * sunECI.y;
-
-  const z = sunECI.z;
-
-  return new THREE.Vector3(
-    x,
-    z,
-    y
   ).normalize();
 }
 
@@ -73,18 +53,12 @@ function sunToEarthFixed(THREE, sunECI, gmst) {
    ========================================= */
 
 export function createLighting(THREE, scene) {
-
-  // Very weak background illumination.
-  // Avoid excessive brightness on the night side.
-
   const ambient = new THREE.AmbientLight(
     0x8094b5,
     0.16
   );
 
   scene.add(ambient);
-
-  // Hemisphere illumination
 
   const hemisphere = new THREE.HemisphereLight(
     0x9bbce5,
@@ -93,8 +67,6 @@ export function createLighting(THREE, scene) {
   );
 
   scene.add(hemisphere);
-
-  // Sun
 
   const sunLight = new THREE.DirectionalLight(
     0xffffff,
@@ -109,24 +81,24 @@ export function createLighting(THREE, scene) {
 
   const sunDirection = new THREE.Vector3(1, 0, 0);
 
-  /* =====================================
-     UPDATE SUN
-     ===================================== */
-
   function update(date, gmst) {
-
     const sunECI = calculateSunECI(
       THREE,
       date
     );
 
+    /*
+     * Use the same ECI -> Three.js
+     * transformation as the ISS camera.
+     */
+
     sunDirection.copy(
-      sunToEarthFixed(
+      eciToThree(
         THREE,
         sunECI,
         gmst
       )
-    );
+    ).normalize();
 
     sunLight.position
       .copy(sunDirection)
