@@ -343,6 +343,16 @@ export async function initializeEarth(canvas) {
 
   scene = new THREE.Scene();
 
+   /*
+ * Earth-fixed world:
+ * +X = longitude 0°
+ * +Y = North Pole
+ * +Z = longitude 90° West
+ *
+ * Earth, clouds, night lights and atmosphere
+ * share the same stationary coordinate frame.
+ */
+
   scene.background = new THREE.Color(
     0x02050b
   );
