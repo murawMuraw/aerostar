@@ -970,3 +970,19 @@ button:focus-visible {
 }
 
 
+/* Fix YouTube player stacking order */
+
+#nasa-youtube-player {
+  z-index: 2;
+}
+
+.nasa-video-container iframe {
+  z-index: 2;
+}
+
+.nasa-video-placeholder {
+  z-index: 0;
+  pointer-events: none;
+}
+
+
