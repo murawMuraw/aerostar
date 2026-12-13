@@ -262,6 +262,8 @@ async function startOrbit() {
 
     running = true;
 
+     initializeVideo();
+
     setStatus("ISS ORBITAL SIMULATION");
     setDataStatus("ORBIT DATA CONNECTED");
 
