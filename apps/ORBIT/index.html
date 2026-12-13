@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ORBIT — NASA REAL CAMERA</title>
-  <!-- Если стили лежат в папке css, проверьте путь -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -33,10 +32,8 @@
   <div class="cupola-container">
     <div class="orbit-scene">
       
-      <!-- Ваш оригинальный canvas -->
       <canvas id="orbit-canvas"></canvas>
       
-      <!-- Ваш оригинальный контейнер с видео -->
       <div id="nasa-video-container" class="nasa-video-container">
         <div id="nasa-video-placeholder" class="nasa-video-placeholder">
           <div class="video-loading">
@@ -55,8 +52,8 @@
       </div>
 
       <div class="video-status" id="video-status" data-state="loading">
-        <span class="video-indicator"></span>
-        NASA VIDEO PLAYING
+        <span class="video-indicator" id="video-indicator"></span>
+        <span id="video-status-text">CONNECTING...</span>
       </div>
       
     </div>
@@ -126,7 +123,7 @@
 
 </div>
 
-<!-- Часы UTC и логика кнопки (можно оставить как было) -->
+<!-- Часы UTC -->
 <script>
   function updateMissionTime() {
     const el = document.getElementById('mission-time');
@@ -141,13 +138,15 @@
   setInterval(updateMissionTime, 1000);
 </script>
 
-<!-- ПОДКЛЮЧАЕМ ВИДЕО КАК МОДУЛЬ -->
-<script type="module">
-  import { initializeVideo } from './video.js';
-  
-  // Запускаем инициализацию видео после загрузки DOM
+<!-- Подключаем video.js как обычный скрипт -->
+<script src="video.js"></script>
+
+<!-- Запускаем видео после загрузки DOM -->
+<script>
   document.addEventListener('DOMContentLoaded', () => {
-    initializeVideo();
+    if (typeof initializeVideo === 'function') {
+      initializeVideo();
+    }
   });
 </script>
 
