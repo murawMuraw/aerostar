@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ORBIT — NASA REAL CAMERA</title>
+  <!-- Если стили лежат в папке css, проверьте путь -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -28,23 +29,36 @@
     </div>
   </header>
 
-  <!-- Video area (no cupola frame) -->
+  <!-- Video area -->
   <div class="cupola-container">
     <div class="orbit-scene">
-      <div class="nasa-video-container">
-        <div id="nasa-youtube-player"></div>
-        <div class="nasa-video-placeholder" id="video-placeholder">
+      
+      <!-- Ваш оригинальный canvas -->
+      <canvas id="orbit-canvas"></canvas>
+      
+      <!-- Ваш оригинальный контейнер с видео -->
+      <div id="nasa-video-container" class="nasa-video-container">
+        <div id="nasa-video-placeholder" class="nasa-video-placeholder">
           <div class="video-loading">
             <span class="loading-indicator"></span>
-            ESTABLISHING UPLINK…
+            <span>CONNECTING TO NASA CAMERA</span>
           </div>
         </div>
+        <iframe
+          id="nasa-video-frame"
+          class="nasa-video-frame"
+          title="NASA International Space Station Live Camera"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
       </div>
 
       <div class="video-status" id="video-status" data-state="loading">
         <span class="video-indicator"></span>
         NASA VIDEO PLAYING
       </div>
+      
     </div>
   </div>
 
@@ -112,8 +126,8 @@
 
 </div>
 
+<!-- Часы UTC -->
 <script>
-  // Minimal live clock for MISSION TIME - UTC
   function updateMissionTime() {
     const el = document.getElementById('mission-time');
     if (!el) return;
@@ -126,7 +140,7 @@
   updateMissionTime();
   setInterval(updateMissionTime, 1000);
 
-  // Fullscreen toggle (video area only)
+  // Fullscreen toggle
   document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
     const scene = document.querySelector('.orbit-scene');
     if (!scene) return;
@@ -137,47 +151,9 @@
     }
   });
 </script>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-  var player;
-  
-  // Эта функция вызывается автоматически, когда API YouTube загрузится
-  function onYouTubeIframeAPIReady() {
-    player = new YT.Player('nasa-youtube-player', {
-      height: '100%',
-      width: '100%',
-      // Вставьте сюда ID актуального стрима NASA
-      videoId: 'P9KHy6dyh1c', 
-      playerVars: {
-        'autoplay': 1,
-        'mute': 1, // Обязательно для автовоспроизведения в браузерах
-        'controls': 0,
-        'rel': 0,
-        'showinfo': 0,
-        'modestbranding': 1
-      },
-      events: {
-        'onReady': onPlayerReady,
-        'onStateChange': onPlayerStateChange
-      }
-    });
-  }
 
-  function onPlayerReady(event) {
-    // Скрываем заглушку "ESTABLISHING UPLINK...", когда видео готово
-    const placeholder = document.getElementById('video-placeholder');
-    if (placeholder) placeholder.style.display = 'none';
-    
-    // Обновляем статус
-    const status = document.getElementById('video-status');
-    if (status) status.setAttribute('data-state', 'success');
-    
-    event.target.playVideo();
-  }
+<!-- ВАЖНО: Подключите ваш скрипт video.js, который инициализирует iframe -->
+<script src="video.js"></script>
 
-  function onPlayerStateChange(event) {
-    // Если видео закончилось или не играет, можно добавить логику
-  }
-</script>
 </body>
 </html>
