@@ -31,7 +31,6 @@
   <!-- Video area -->
   <div class="cupola-container">
     <div class="orbit-scene">
-      
       <canvas id="orbit-canvas"></canvas>
       
       <div id="nasa-video-container" class="nasa-video-container">
@@ -45,9 +44,7 @@
           id="nasa-video-frame"
           class="nasa-video-frame"
           title="NASA International Space Station Live Camera"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowfullscreen
-          referrerpolicy="strict-origin-when-cross-origin">
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen">
         </iframe>
       </div>
 
@@ -55,35 +52,34 @@
         <span class="video-indicator" id="video-indicator"></span>
         <span id="video-status-text">CONNECTING...</span>
       </div>
-      
     </div>
   </div>
 
-  <!-- Telemetry -->
+  <!-- Telemetry (добавлены ID для вашего main.js) -->
   <aside class="telemetry-panel">
     <div class="telemetry-item">
       <span class="telemetry-label">ALTITUDE</span>
-      <strong>416.2</strong>
+      <strong id="val-alt">—</strong>
       <small>km</small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">VELOCITY</span>
-      <strong>27610</strong>
+      <strong id="val-vel">—</strong>
       <small>km/h</small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">LATITUDE</span>
-      <strong>42.89°</strong>
-      <small>N</small>
+      <strong id="val-lat">—</strong>
+      <small id="val-lat-dir"></small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">LONGITUDE</span>
-      <strong>9.46°</strong>
-      <small>W</small>
+      <strong id="val-lon">—</strong>
+      <small id="val-lon-dir"></small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">ORBIT</span>
-      <strong>—</strong>
+      <strong id="val-orbit">—</strong>
     </div>
   </aside>
 
@@ -102,7 +98,7 @@
   <footer class="control-panel">
     <div class="time-display">
       <span class="control-label">MISSION TIME - UTC</span>
-      <strong id="mission-time">12:54:57</strong>
+      <strong id="mission-time">—</strong>
     </div>
 
     <div class="playback-controls">
@@ -123,32 +119,14 @@
 
 </div>
 
-<!-- Часы UTC -->
-<script>
-  function updateMissionTime() {
-    const el = document.getElementById('mission-time');
-    if (!el) return;
-    const now = new Date();
-    const hh = String(now.getUTCHours()).padStart(2, '0');
-    const mm = String(now.getUTCMinutes()).padStart(2, '0');
-    const ss = String(now.getUTCSeconds()).padStart(2, '0');
-    el.textContent = `${hh}:${mm}:${ss}`;
-  }
-  updateMissionTime();
-  setInterval(updateMissionTime, 1000);
-</script>
-
-<!-- Подключаем video.js как обычный скрипт -->
-<script src="js/video.js"></script>
-
-<!-- Запускаем видео после загрузки DOM -->
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (typeof initializeVideo === 'function') {
-      initializeVideo();
-    }
-  });
-</script>
+<!-- 
+  ВАЖНО: Скрипты подключаются с учетом того, что они лежат в папке js/ 
+  Если ваш main.js использует ES-модули (import/export), то нужен type="module".
+  Судя по названиям, скорее всего они модульные.
+-->
+<script type="module" src="js/orbit.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/video.js"></script>
 
 </body>
 </html>
