@@ -4,9 +4,8 @@
    ========================================= */
 
 const NASA_STREAM = {
-  // Актуальный ID прямой трансляции NASA ISS (если перестанет работать — обновите на актуальный с канала NASA)
+  // Актуальный ID прямой трансляции NASA ISS
   videoId: "zY-ep8L9KGQ",
-  url: "https://www.youtube.com/watch?v=zY-ep8L9KGQ"
 };
 
 let player = null;
@@ -91,7 +90,6 @@ function onPlayerReady(event) {
     iframe.style.border = "0";
   }
 
-  // Скрываем заглушку
   const placeholder = document.getElementById("nasa-video-placeholder");
   if (placeholder) {
     placeholder.style.display = "none";
@@ -200,10 +198,10 @@ async function toggleFullscreen() {
 }
 
 /* =========================================
-   INITIALIZATION
+   INITIALIZATION (ДОБАВЛЕН EXPORT)
    ========================================= */
 
-function initializeVideo() {
+export function initializeVideo() {
   if (initialized) return;
 
   container = document.getElementById("nasa-video-container");
@@ -231,10 +229,10 @@ function initializeVideo() {
 }
 
 /* =========================================
-   DESTROY
+   DESTROY (ДОБАВЛЕН EXPORT)
    ========================================= */
 
-function destroyVideo() {
+export function destroyVideo() {
   if (player) {
     player.destroy();
     player = null;
