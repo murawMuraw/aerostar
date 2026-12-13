@@ -57,34 +57,13 @@ button {
   z-index: -1;
 
   background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      rgba(23, 39, 61, 0.28),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 20% 25%,
-      rgba(180, 205, 235, 0.55) 0 1px,
-      transparent 1.5px
-    ),
-    radial-gradient(
-      circle at 75% 30%,
-      rgba(180, 205, 235, 0.45) 0 1px,
-      transparent 1.5px
-    ),
-    radial-gradient(
-      circle at 62% 78%,
-      rgba(180, 205, 235, 0.4) 0 1px,
-      transparent 1.5px
-    ),
+    radial-gradient(ellipse at 50% 45%, rgba(23, 39, 61, 0.28), transparent 55%),
+    radial-gradient(circle at 20% 25%, rgba(180, 205, 235, 0.55) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 75% 30%, rgba(180, 205, 235, 0.45) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 62% 78%, rgba(180, 205, 235, 0.4) 0 1px, transparent 1.5px),
     #02050b;
 
-  background-size:
-    auto,
-    170px 170px,
-    230px 230px,
-    190px 190px,
-    auto;
+  background-size: auto, 170px 170px, 230px 230px, 190px 190px, auto;
 }
 
 /* =========================================
@@ -97,18 +76,11 @@ button {
   top: 0;
   left: 0;
   right: 0;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   padding: 22px 30px;
-
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.75),
-    transparent
-  );
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent);
 }
 
 .brand {
@@ -120,13 +92,10 @@ button {
 .brand-symbol {
   width: 38px;
   height: 38px;
-
   display: grid;
   place-items: center;
-
   border: 1px solid rgba(119, 200, 245, 0.6);
   border-radius: 50%;
-
   color: var(--accent);
   font-size: 25px;
 }
@@ -148,7 +117,6 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-
   color: #b7c8d6;
   font-size: 10px;
   letter-spacing: 1.5px;
@@ -160,7 +128,6 @@ button {
   width: 7px;
   height: 7px;
   flex: 0 0 7px;
-
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 0 9px rgba(109, 230, 160, 0.7);
@@ -173,51 +140,31 @@ button {
 .cupola-container {
   position: absolute;
   inset: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 85px 20px 105px;
 }
 
-/* Прямоугольная сцена с видео — без иллюминатора */
 .orbit-scene {
   position: relative;
-
   width: min(75vw, 75vh, 1000px);
   aspect-ratio: 16 / 9;
-
   overflow: hidden;
   border-radius: 12px;
   background: #000;
-
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(190, 215, 235, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(190, 215, 235, 0.08);
 }
 
-.nasa-video-container {
-  position: absolute;
-  inset: 0;
-
-  width: 100%;
-  height: 100%;
-
-  overflow: hidden;
-  background: #000;
-}
-
-/* Холст (если он используется для фоновых эффектов) */
 #orbit-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
+  pointer-events: none;
 }
 
-/* Контейнер, в котором лежит видео */
 .nasa-video-container {
   position: absolute;
   inset: 0;
@@ -228,69 +175,43 @@ button {
   z-index: 1;
 }
 
-/* Сам iframe с видео */
-.nasa-video-frame {
+/* Пустой iframe, который заменяется на YouTube API */
+#nasa-video-frame {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
   z-index: 2;
-  display: none; /* Скрыт, пока не загрузится (управляется через video.js) */
+  display: block;
 }
 
-.nasa-video-placeholder {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  color: #b7c8d6;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  pointer-events: none;
-}
-
-/* YouTube API player */
+/* Контейнер для YouTube API плеера */
 #nasa-youtube-player {
   position: absolute;
   top: 0;
   left: 0;
-
   width: 100%;
   height: 100%;
-
-  overflow: hidden;
   z-index: 2;
 }
 
-.nasa-video-container iframe {
-  position: absolute;
-  inset: 0;
-
+#nasa-youtube-player iframe {
   display: block;
   width: 100% !important;
   height: 100% !important;
-
   border: 0;
 }
-
-/* Loading screen */
 
 .nasa-video-placeholder {
   position: absolute;
   inset: 0;
   z-index: 1;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   background: #000;
   color: #b7c8d6;
-
   font-size: 11px;
   letter-spacing: 1.5px;
   pointer-events: none;
@@ -306,11 +227,9 @@ button {
 .loading-indicator {
   width: 8px;
   height: 8px;
-
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 0 10px var(--green);
-
   animation: orbit-pulse 1.4s infinite ease-in-out;
 }
 
@@ -324,25 +243,19 @@ button {
 .video-status {
   position: absolute;
   z-index: 6;
-
   left: 50%;
   bottom: 7%;
   transform: translateX(-50%);
-
   display: flex;
   align-items: center;
   gap: 7px;
-
   padding: 6px 10px;
-
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.55);
-
   color: rgba(230, 240, 248, 0.8);
   font-size: 9px;
   letter-spacing: 1px;
   white-space: nowrap;
-
   pointer-events: none;
 }
 
@@ -350,7 +263,6 @@ button {
   width: 6px;
   height: 6px;
   flex: 0 0 6px;
-
   border-radius: 50%;
   background: #8793a0;
 }
@@ -377,21 +289,16 @@ button {
 .telemetry-panel {
   position: absolute;
   z-index: 15;
-
   top: 90px;
   right: 25px;
-
   display: flex;
   flex-direction: column;
   gap: 16px;
-
   min-width: 145px;
   padding: 17px;
-
   background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-
   backdrop-filter: blur(12px);
 }
 
@@ -405,7 +312,6 @@ button {
 .telemetry-label {
   grid-column: 1 / -1;
   margin-bottom: 5px;
-
   color: var(--text-muted);
   font-size: 9px;
   letter-spacing: 1.5px;
@@ -429,10 +335,8 @@ button {
 .view-label {
   position: absolute;
   z-index: 10;
-
   left: 30px;
   bottom: 115px;
-
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -456,24 +360,15 @@ button {
 .control-panel {
   position: absolute;
   z-index: 20;
-
   left: 0;
   right: 0;
   bottom: 0;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-
   padding: 18px 30px 22px;
-
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.88),
-    rgba(0, 0, 0, 0.45),
-    transparent
-  );
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.45), transparent);
 }
 
 .time-display {
@@ -505,20 +400,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-
   min-width: 76px;
   height: 36px;
   padding: 0 13px;
-
   color: #c3d1dc;
   background: rgba(25, 38, 51, 0.65);
-
   border: 1px solid var(--border);
   border-radius: 4px;
-
   font-size: 10px;
   letter-spacing: 1px;
-
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
@@ -537,7 +427,6 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-
   color: var(--text-muted);
   font-size: 9px;
   letter-spacing: 1px;
@@ -555,13 +444,10 @@ button {
 .screen-caption {
   position: absolute;
   z-index: 10;
-
   left: 50%;
   bottom: 88px;
   transform: translateX(-50%);
-
   color: rgba(220, 232, 240, 0.45);
-
   font-size: 8px;
   letter-spacing: 2px;
   white-space: nowrap;
@@ -572,11 +458,9 @@ button {
    ========================================= */
 
 @media (max-width: 900px) {
-
   .orbit-scene {
     width: min(85vw, 70vh, 800px);
   }
-
   .telemetry-panel {
     top: 85px;
     right: 15px;
@@ -584,11 +468,9 @@ button {
     padding: 12px;
     gap: 12px;
   }
-
   .telemetry-item strong {
     font-size: 15px;
   }
-
   .control-panel {
     padding-left: 18px;
     padding-right: 18px;
@@ -600,112 +482,45 @@ button {
    ========================================= */
 
 @media (max-width: 600px) {
-
-  .orbit-app {
-    min-height: 420px;
-  }
-
-  .top-panel {
-    padding: 14px 15px;
-  }
-
-  .brand-symbol {
-    width: 31px;
-    height: 31px;
-    font-size: 20px;
-  }
-
-  .brand-name {
-    font-size: 16px;
-  }
-
-  .brand-subtitle {
-    font-size: 8px;
-  }
-
-  .mission-status {
-    font-size: 8px;
-  }
-
-  .cupola-container {
-    padding: 85px 8px 120px;
-  }
-
+  .orbit-app { min-height: 420px; }
+  .top-panel { padding: 14px 15px; }
+  .brand-symbol { width: 31px; height: 31px; font-size: 20px; }
+  .brand-name { font-size: 16px; }
+  .brand-subtitle { font-size: 8px; }
+  .mission-status { font-size: 8px; }
+  .cupola-container { padding: 85px 8px 120px; }
   .orbit-scene {
     width: 100%;
     max-width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 8px;
   }
-
   .telemetry-panel {
     top: auto;
     right: 10px;
     bottom: 118px;
-
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 9px 13px;
-
     min-width: 0;
     padding: 10px;
   }
-
-  .telemetry-item strong {
-    font-size: 13px;
-  }
-
-  .telemetry-label {
-    font-size: 7px;
-    margin-bottom: 3px;
-  }
-
-  .view-label {
-    left: 14px;
-    bottom: 128px;
-  }
-
-  .view-label-title {
-    font-size: 10px;
-  }
-
-  .view-label-subtitle {
-    font-size: 7px;
-  }
-
+  .telemetry-item strong { font-size: 13px; }
+  .telemetry-label { font-size: 7px; margin-bottom: 3px; }
+  .view-label { left: 14px; bottom: 128px; }
+  .view-label-title { font-size: 10px; }
+  .view-label-subtitle { font-size: 7px; }
   .control-panel {
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
-
     padding: 12px 10px 15px;
   }
-
-  .time-display {
-    display: none;
-  }
-
-  .playback-controls {
-    order: 1;
-  }
-
-  .control-button {
-    min-width: 67px;
-    height: 33px;
-    padding: 0 9px;
-    font-size: 9px;
-  }
-
-  .connection-status {
-    order: 2;
-    width: 100%;
-    justify-content: center;
-    font-size: 8px;
-  }
-
-  .screen-caption {
-    display: none;
-  }
+  .time-display { display: none; }
+  .playback-controls { order: 1; }
+  .control-button { min-width: 67px; height: 33px; padding: 0 9px; font-size: 9px; }
+  .connection-status { order: 2; width: 100%; justify-content: center; font-size: 8px; }
+  .screen-caption { display: none; }
 }
 
 /* =========================================
@@ -718,9 +533,7 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
