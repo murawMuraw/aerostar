@@ -150,13 +150,18 @@ async function startPlayer() {
   try {
     const YT = await loadYouTubeAPI();
 
-    const iframe = document.getElementById("nasa-video-frame");
+   const oldFrame = document.getElementById("nasa-video-frame");
 
-    if (!iframe) {
-      throw new Error("nasa-video-frame element not found");
-    }
+if (!oldFrame) {
+  throw new Error("nasa-video-frame element not found");
+}
 
-    player = new YT.Player(iframe, {
+const playerElement = document.createElement("div");
+playerElement.id = "nasa-youtube-player";
+
+oldFrame.replaceWith(playerElement);
+
+player = new YT.Player(playerElement, {
       videoId: NASA_STREAM.videoId,
 
       playerVars: {
