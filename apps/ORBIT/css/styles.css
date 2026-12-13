@@ -1,7 +1,6 @@
-
 /* =========================================
    ORBIT — NASA REAL CAMERA
-   Clean interface stylesheet
+   Clean interface stylesheet (no cupola frame)
    ========================================= */
 
 :root {
@@ -168,7 +167,7 @@ button {
 }
 
 /* =========================================
-   CUPOLA WINDOW
+   VIDEO AREA
    ========================================= */
 
 .cupola-container {
@@ -182,79 +181,20 @@ button {
   padding: 85px 20px 105px;
 }
 
-.window-outer {
-  position: relative;
-
-  width: min(78vh, 78vw, 850px);
-  aspect-ratio: 1 / 1;
-
-  border-radius: 50%;
-  padding: 2.1%;
-
-  background: linear-gradient(
-    135deg,
-    #87919a,
-    #303a44 16%,
-    #151b22 38%,
-    #65717b 55%,
-    #171e26 76%,
-    #7c8790
-  );
-
-  box-shadow:
-    0 0 0 2px #111820,
-    0 0 0 5px rgba(125, 145, 160, 0.25),
-    0 0 40px rgba(0, 0, 0, 0.9),
-    0 0 100px rgba(0, 0, 0, 0.8);
-}
-
-.window-metal {
-  position: relative;
-  width: 100%;
-  height: 100%;
-
-  border-radius: 50%;
-  padding: 3.5%;
-
-  background: linear-gradient(
-    145deg,
-    #b1b8bb,
-    #404a52 18%,
-    #161c22 48%,
-    #87939b 70%,
-    #252d34
-  );
-
-  box-shadow:
-    inset 0 0 12px rgba(0, 0, 0, 0.95),
-    0 0 0 2px rgba(180, 195, 205, 0.35);
-}
-
-.window-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-
-  overflow: hidden;
-  border-radius: 50%;
-  background: #000;
-
-  box-shadow:
-    inset 0 0 30px rgba(0, 0, 0, 0.8),
-    0 0 0 3px #090e13;
-}
-
-/* =========================================
-   NASA VIDEO
-   ========================================= */
-
+/* Прямоугольная сцена с видео — без иллюминатора */
 .orbit-scene {
-  position: absolute;
-  inset: 0;
+  position: relative;
+
+  width: min(75vw, 75vh, 1000px);
+  aspect-ratio: 16 / 9;
 
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 12px;
   background: #000;
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(190, 215, 235, 0.08);
 }
 
 .nasa-video-container {
@@ -265,18 +205,16 @@ button {
   height: 100%;
 
   overflow: hidden;
-  border-radius: 50%;
   background: #000;
 }
 
 /* YouTube API player */
-
 #nasa-youtube-player {
   position: absolute;
   top: 0;
-  left: -16.6667%;
+  left: 0;
 
-  width: 133.3334%;
+  width: 100%;
   height: 100%;
 
   overflow: hidden;
@@ -385,64 +323,6 @@ button {
 .video-status[data-state="error"] .video-indicator {
   background: #ff6262;
   box-shadow: 0 0 8px #ff6262;
-}
-
-/* =========================================
-   GLASS AND METAL DETAILS
-   ========================================= */
-
-.glass-reflection {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-
-  border-radius: 50%;
-  pointer-events: none;
-
-  background: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.10),
-    transparent 24%,
-    transparent 72%,
-    rgba(255, 255, 255, 0.07)
-  );
-}
-
-.window-rim {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-
-  border-radius: 50%;
-  pointer-events: none;
-
-  box-shadow:
-    inset 0 0 0 2px rgba(220, 230, 235, 0.38),
-    inset 0 0 0 5px rgba(10, 15, 20, 0.9),
-    inset 0 0 0 7px rgba(155, 169, 178, 0.25);
-}
-
-.window-bolts {
-  position: absolute;
-  inset: 1.5%;
-  z-index: 5;
-
-  border-radius: 50%;
-  pointer-events: none;
-
-  background: repeating-conic-gradient(
-    from 0deg,
-    transparent 0deg 8deg,
-    rgba(190, 200, 205, 0.85) 8.2deg 8.8deg,
-    transparent 9deg 15deg
-  );
-
-  mask: radial-gradient(
-    circle,
-    transparent 0 91%,
-    #000 91.5% 94%,
-    transparent 94.5%
-  );
 }
 
 /* =========================================
@@ -648,8 +528,8 @@ button {
 
 @media (max-width: 900px) {
 
-  .window-outer {
-    width: min(72vh, 78vw, 700px);
+  .orbit-scene {
+    width: min(85vw, 70vh, 800px);
   }
 
   .telemetry-panel {
@@ -706,8 +586,11 @@ button {
     padding: 85px 8px 120px;
   }
 
-  .window-outer {
-    width: min(85vw, 66vh);
+  .orbit-scene {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
   }
 
   .telemetry-panel {
