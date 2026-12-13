@@ -126,7 +126,7 @@
 
 </div>
 
-<!-- Часы UTC -->
+<!-- Часы UTC и логика кнопки (можно оставить как было) -->
 <script>
   function updateMissionTime() {
     const el = document.getElementById('mission-time');
@@ -139,21 +139,17 @@
   }
   updateMissionTime();
   setInterval(updateMissionTime, 1000);
-
-  // Fullscreen toggle
-  document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
-    const scene = document.querySelector('.orbit-scene');
-    if (!scene) return;
-    if (!document.fullscreenElement) {
-      scene.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
-  });
 </script>
 
-<!-- ВАЖНО: Подключите ваш скрипт video.js, который инициализирует iframe -->
-<script src="video.js"></script>
+<!-- ПОДКЛЮЧАЕМ ВИДЕО КАК МОДУЛЬ -->
+<script type="module">
+  import { initializeVideo } from './video.js';
+  
+  // Запускаем инициализацию видео после загрузки DOM
+  document.addEventListener('DOMContentLoaded', () => {
+    initializeVideo();
+  });
+</script>
 
 </body>
 </html>
