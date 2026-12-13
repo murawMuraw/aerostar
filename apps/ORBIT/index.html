@@ -137,6 +137,47 @@
     }
   });
 </script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  var player;
+  
+  // Эта функция вызывается автоматически, когда API YouTube загрузится
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('nasa-youtube-player', {
+      height: '100%',
+      width: '100%',
+      // Вставьте сюда ID актуального стрима NASA
+      videoId: 'P9KHy6dyh1c', 
+      playerVars: {
+        'autoplay': 1,
+        'mute': 1, // Обязательно для автовоспроизведения в браузерах
+        'controls': 0,
+        'rel': 0,
+        'showinfo': 0,
+        'modestbranding': 1
+      },
+      events: {
+        'onReady': onPlayerReady,
+        'onStateChange': onPlayerStateChange
+      }
+    });
+  }
 
+  function onPlayerReady(event) {
+    // Скрываем заглушку "ESTABLISHING UPLINK...", когда видео готово
+    const placeholder = document.getElementById('video-placeholder');
+    if (placeholder) placeholder.style.display = 'none';
+    
+    // Обновляем статус
+    const status = document.getElementById('video-status');
+    if (status) status.setAttribute('data-state', 'success');
+    
+    event.target.playVideo();
+  }
+
+  function onPlayerStateChange(event) {
+    // Если видео закончилось или не играет, можно добавить логику
+  }
+</script>
 </body>
 </html>
