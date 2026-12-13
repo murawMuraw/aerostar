@@ -4,6 +4,11 @@
    ========================================= */
 
 import {
+  initializeVideo,
+  destroyVideo
+} from "./video.js";
+
+import {
   initializeOrbit,
   calculateOrbit
 } from "./orbit.js";
