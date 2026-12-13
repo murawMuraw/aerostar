@@ -1,12 +1,12 @@
 
 /* =========================================
-   ORBIT — ISS EXPERIENCE
-   Main interface and Cupola observation view
+   ORBIT — NASA REAL CAMERA
+   Clean interface stylesheet
    ========================================= */
 
 :root {
   --bg-space: #02050b;
-  --panel-bg: rgba(5, 12, 22, 0.76);
+  --panel-bg: rgba(5, 12, 22, 0.82);
   --text-main: #edf4fa;
   --text-muted: #8293a5;
   --accent: #77c8f5;
@@ -34,6 +34,10 @@ button {
   font: inherit;
 }
 
+/* =========================================
+   APPLICATION
+   ========================================= */
+
 .orbit-app {
   position: relative;
   width: 100%;
@@ -41,7 +45,7 @@ button {
   min-height: 480px;
   overflow: hidden;
   isolation: isolate;
-  background: #02050b;
+  background: var(--bg-space);
 }
 
 /* =========================================
@@ -51,21 +55,29 @@ button {
 .space-background {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: -1;
 
   background:
-    radial-gradient(ellipse at 50% 45%,
+    radial-gradient(
+      ellipse at 50% 45%,
       rgba(23, 39, 61, 0.28),
-      transparent 55%),
-    radial-gradient(circle at 20% 25%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 20% 25%,
       rgba(180, 205, 235, 0.55) 0 1px,
-      transparent 1.5px),
-    radial-gradient(circle at 75% 30%,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 75% 30%,
       rgba(180, 205, 235, 0.45) 0 1px,
-      transparent 1.5px),
-    radial-gradient(circle at 62% 78%,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 62% 78%,
       rgba(180, 205, 235, 0.4) 0 1px,
-      transparent 1.5px),
+      transparent 1.5px
+    ),
     #02050b;
 
   background-size:
@@ -148,6 +160,8 @@ button {
 .live-dot {
   width: 7px;
   height: 7px;
+  flex: 0 0 7px;
+
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 0 9px rgba(109, 230, 160, 0.7);
@@ -202,15 +216,14 @@ button {
   border-radius: 50%;
   padding: 3.5%;
 
-  background:
-    linear-gradient(
-      145deg,
-      #b1b8bb,
-      #404a52 18%,
-      #161c22 48%,
-      #87939b 70%,
-      #252d34
-    );
+  background: linear-gradient(
+    145deg,
+    #b1b8bb,
+    #404a52 18%,
+    #161c22 48%,
+    #87939b 70%,
+    #252d34
+  );
 
   box-shadow:
     inset 0 0 12px rgba(0, 0, 0, 0.95),
@@ -221,140 +234,162 @@ button {
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
 
+  overflow: hidden;
   border-radius: 50%;
-  background: #030916;
+  background: #000;
 
   box-shadow:
     inset 0 0 30px rgba(0, 0, 0, 0.8),
     0 0 0 3px #090e13;
 }
 
-/* Main rendering canvas */
+/* =========================================
+   NASA VIDEO
+   ========================================= */
 
 .orbit-scene {
   position: absolute;
   inset: 0;
+
   overflow: hidden;
   border-radius: 50%;
-  background: #020916;
+  background: #000;
 }
 
-#orbit-canvas {
+.nasa-video-container {
   position: absolute;
   inset: 0;
-  display: block;
 
   width: 100%;
   height: 100%;
 
+  overflow: hidden;
+  border-radius: 50%;
+  background: #000;
+}
+
+/* YouTube API player */
+
+#nasa-youtube-player {
+  position: absolute;
+  top: 0;
+  left: -16.6667%;
+
+  width: 133.3334%;
+  height: 100%;
+
+  overflow: hidden;
   z-index: 2;
 }
 
+.nasa-video-container iframe {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+
+  border: 0;
+}
+
+/* Loading screen */
+
+.nasa-video-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #000;
+  color: #b7c8d6;
+
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  pointer-events: none;
+}
+
+.video-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.loading-indicator {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+
+  animation: orbit-pulse 1.4s infinite ease-in-out;
+}
+
+@keyframes orbit-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Video status */
+
+.video-status {
+  position: absolute;
+  z-index: 6;
+
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 6px 10px;
+
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+
+  color: rgba(230, 240, 248, 0.8);
+  font-size: 9px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+
+  pointer-events: none;
+}
+
+.video-indicator {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+
+  border-radius: 50%;
+  background: #8793a0;
+}
+
+.video-status[data-state="success"] .video-indicator {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.video-status[data-state="loading"] .video-indicator {
+  background: #e8bd62;
+  box-shadow: 0 0 8px #e8bd62;
+}
+
+.video-status[data-state="error"] .video-indicator {
+  background: #ff6262;
+  box-shadow: 0 0 8px #ff6262;
+}
+
 /* =========================================
-   TEMPORARY EARTH FALLBACK
-   Replace with Three.js Earth rendering
+   GLASS AND METAL DETAILS
    ========================================= */
-
-.earth-fallback {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-
-  background:
-    radial-gradient(
-      ellipse at 48% 47%,
-      #c8e5f3 0%,
-      #78b9d8 30%,
-      #1d5b87 62%,
-      #031629 100%
-    );
-}
-
-/* Simplified ocean and land shapes */
-
-.earth-surface {
-  position: absolute;
-  inset: -10%;
-
-  border-radius: 50%;
-
-  background:
-    radial-gradient(
-      ellipse at 24% 38%,
-      #e2e8d5 0 7%,
-      transparent 8%
-    ),
-    radial-gradient(
-      ellipse at 36% 24%,
-      #829d78 0 13%,
-      transparent 14%
-    ),
-    radial-gradient(
-      ellipse at 64% 38%,
-      #a9b79a 0 12%,
-      transparent 13%
-    ),
-    radial-gradient(
-      ellipse at 75% 65%,
-      #d3d5bd 0 9%,
-      transparent 10%
-    ),
-    radial-gradient(
-      ellipse at 42% 72%,
-      #738e72 0 14%,
-      transparent 15%
-    );
-
-  filter: blur(7px);
-  opacity: 0.9;
-}
-
-/* Cloud formations */
-
-.earth-clouds {
-  position: absolute;
-  inset: -15%;
-
-  background:
-    radial-gradient(
-      ellipse at 25% 35%,
-      rgba(255,255,255,0.9) 0 8%,
-      transparent 17%
-    ),
-    radial-gradient(
-      ellipse at 60% 22%,
-      rgba(255,255,255,0.85) 0 6%,
-      transparent 16%
-    ),
-    radial-gradient(
-      ellipse at 72% 58%,
-      rgba(255,255,255,0.8) 0 8%,
-      transparent 18%
-    ),
-    radial-gradient(
-      ellipse at 35% 75%,
-      rgba(255,255,255,0.75) 0 7%,
-      transparent 17%
-    );
-
-  filter: blur(9px);
-  opacity: 0.85;
-}
-
-.earth-atmosphere {
-  position: absolute;
-  inset: 0;
-
-  border-radius: 50%;
-
-  box-shadow:
-    inset 0 0 25px rgba(116, 204, 255, 0.6),
-    inset 0 0 55px rgba(0, 0, 0, 0.7);
-}
-
-/* Glass reflection */
 
 .glass-reflection {
   position: absolute;
@@ -364,23 +399,19 @@ button {
   border-radius: 50%;
   pointer-events: none;
 
-  background:
-    linear-gradient(
-      125deg,
-      rgba(255,255,255,0.10),
-      transparent 24%,
-      transparent 72%,
-      rgba(255,255,255,0.07)
-    );
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.10),
+    transparent 24%,
+    transparent 72%,
+    rgba(255, 255, 255, 0.07)
+  );
 }
-
-/* =========================================
-   METAL RIM AND BOLTS
-   ========================================= */
 
 .window-rim {
   position: absolute;
   inset: 0;
+  z-index: 5;
 
   border-radius: 50%;
   pointer-events: none;
@@ -394,6 +425,7 @@ button {
 .window-bolts {
   position: absolute;
   inset: 1.5%;
+  z-index: 5;
 
   border-radius: 50%;
   pointer-events: none;
@@ -576,11 +608,6 @@ button {
   border-color: rgba(109, 230, 160, 0.5);
 }
 
-.live-dot {
-  width: 6px;
-  height: 6px;
-}
-
 .connection-status {
   display: flex;
   align-items: center;
@@ -641,7 +668,6 @@ button {
     padding-left: 18px;
     padding-right: 18px;
   }
-
 }
 
 /* =========================================
@@ -752,7 +778,6 @@ button {
   .screen-caption {
     display: none;
   }
-
 }
 
 /* =========================================
@@ -768,221 +793,7 @@ button:focus-visible {
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }
-
-.cupola-window {
-  position: relative;
-  width: min(80vw, 850px);
-  aspect-ratio: 1 / 1;
-
-  border-radius: 50%;
-  overflow: hidden;
-
-  background: #02050b;
-  border: 14px solid #343b43;
-
-  box-shadow:
-    0 0 0 5px #111820,
-    0 0 35px rgba(0, 0, 0, 0.8);
-}
-
-.nasa-video-container {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.nasa-video-container iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.video-overlay {
-  position: absolute;
-  inset: auto 0 20px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-
-  z-index: 5;
-  pointer-events: none;
-}
-
-.video-overlay button,
-.video-overlay a {
-  pointer-events: auto;
-}
-
-
-/* =========================================
-   NASA REAL CAMERA — VIDEO WINDOW FIX
-   ========================================= */
-
-/* Main circular video area */
-.orbit-scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #000;
-}
-
-/* Video container */
-.nasa-video-container {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #000;
-}
-
-/* YouTube player wrapper */
-#nasa-youtube-player {
-  position: absolute;
-  top: 0;
-  left: -16.6667%;
-  width: 133.3334%;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* Actual YouTube iframe */
-.nasa-video-container iframe {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
-}
-
-/* Video placeholder */
-.nasa-video-placeholder {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  color: #b7c8d6;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-}
-
-/* Loading indicator */
-.video-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.loading-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 10px var(--green);
-  animation: orbit-pulse 1.4s infinite ease-in-out;
-}
-
-@keyframes orbit-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
-}
-
-/* Video status */
-.video-status {
-  position: absolute;
-  z-index: 6;
-  left: 50%;
-  bottom: 7%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
-  color: rgba(230, 240, 248, 0.8);
-  font-size: 9px;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.video-indicator {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: #8793a0;
-}
-
-.video-indicator[data-state="success"] {
-  background: var(--green);
-  box-shadow: 0 0 8px var(--green);
-}
-
-.video-indicator[data-state="loading"] {
-  background: #e8bd62;
-  box-shadow: 0 0 8px #e8bd62;
-}
-
-.video-indicator[data-state="error"] {
-  background: #ff6262;
-  box-shadow: 0 0 8px #ff6262;
-}
-
-/* Keep glass reflection above video */
-.glass-reflection {
-  z-index: 4;
-  pointer-events: none;
-}
-
-/* Keep metal frame above glass and video */
-.window-rim,
-.window-bolts {
-  z-index: 5;
-  pointer-events: none;
-}
-
-/* Fullscreen mode */
-.nasa-video-container:fullscreen {
-  width: 100vw;
-  height: 100vh;
-  border-radius: 0;
-  background: #000;
-}
-
-.nasa-video-container:fullscreen #nasa-youtube-player {
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-
-
-/* Fix YouTube player stacking order */
-
-#nasa-youtube-player {
-  z-index: 2;
-}
-
-.nasa-video-container iframe {
-  z-index: 2;
-}
-
-.nasa-video-placeholder {
-  z-index: 0;
-  pointer-events: none;
-}
-
-
