@@ -22,7 +22,8 @@
         <div class="brand-subtitle">NASA REAL CAMERA</div>
       </div>
     </div>
-    <div class="mission-status">
+    <!-- Добавлен id="mission-status" -->
+    <div class="mission-status" id="mission-status">
       <span class="status-indicator"></span>
       LIVE EARTH OBSERVATION
     </div>
@@ -55,31 +56,31 @@
     </div>
   </div>
 
-  <!-- Telemetry (добавлены ID для вашего main.js) -->
+  <!-- Telemetry: ID синхронизированы с main.js -->
   <aside class="telemetry-panel">
     <div class="telemetry-item">
       <span class="telemetry-label">ALTITUDE</span>
-      <strong id="val-alt">—</strong>
+      <strong id="altitude">—</strong>
       <small>km</small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">VELOCITY</span>
-      <strong id="val-vel">—</strong>
+      <strong id="velocity">—</strong>
       <small>km/h</small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">LATITUDE</span>
-      <strong id="val-lat">—</strong>
-      <small id="val-lat-dir"></small>
+      <strong id="latitude">—</strong>
+      <small></small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">LONGITUDE</span>
-      <strong id="val-lon">—</strong>
-      <small id="val-lon-dir"></small>
+      <strong id="longitude">—</strong>
+      <small></small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">ORBIT</span>
-      <strong id="val-orbit">—</strong>
+      <strong id="orbit-number">—</strong>
     </div>
   </aside>
 
@@ -98,7 +99,8 @@
   <footer class="control-panel">
     <div class="time-display">
       <span class="control-label">MISSION TIME - UTC</span>
-      <strong id="mission-time">—</strong>
+      <!-- ID изменен на mission-clock -->
+      <strong id="mission-clock">--:--:--</strong>
     </div>
 
     <div class="playback-controls">
@@ -111,22 +113,17 @@
       </button>
     </div>
 
+    <!-- Добавлен id="data-status" -->
     <div class="connection-status">
       <span class="connection-indicator"></span>
-      ORBIT DATA CONNECTED
+      <span id="data-status">ORBIT DATA CONNECTED</span>
     </div>
   </footer>
 
 </div>
 
-<!-- 
-  ВАЖНО: Скрипты подключаются с учетом того, что они лежат в папке js/ 
-  Если ваш main.js использует ES-модули (import/export), то нужен type="module".
-  Судя по названиям, скорее всего они модульные.
--->
-<script type="module" src="js/orbit.js"></script>
+<!-- Подключаем main.js как модуль -->
 <script type="module" src="js/main.js"></script>
-<script type="module" src="js/video.js"></script>
 
 </body>
 </html>
