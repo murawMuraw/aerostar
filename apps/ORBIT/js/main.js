@@ -1,27 +1,22 @@
 
 /* =========================================
    ORBIT — MAIN APPLICATION
+   NASA REAL CAMERA + ISS TELEMETRY
    ========================================= */
 
-import {
-  initializeVideo,
-  destroyVideo
-} from "./video.js";
+import { initializeVideo } from "./video.js";
 
 import {
   initializeOrbit,
-  calculateOrbit
+  calculateOrbit,
+  isOrbitReady
 } from "./orbit.js";
 
-import {
-  initializeEarth,
-  updateEarth,
-  resizeEarth
-} from "./earth.js";
+/* =========================================
+   DOM ELEMENTS
+   ========================================= */
 
 const elements = {
-  canvas: document.getElementById("orbit-canvas"),
-
   status: document.getElementById("mission-status"),
   dataStatus: document.getElementById("data-status"),
 
@@ -31,36 +26,23 @@ const elements = {
   longitude: document.getElementById("longitude"),
   orbitNumber: document.getElementById("orbit-number"),
 
-  clock: document.getElementById("mission-clock"),
-
-  live: document.getElementById("live-button"),
-  pause: document.getElementById("pause-button"),
-  speed: document.getElementById("speed-button")
+  clock: document.getElementById("mission-clock")
 };
 
-let running = false;
-let paused = false;
-
-let simulationTime = Date.now();
-let lastFrameTime = 0;
-let lastTelemetryUpdate = 0;
-
-let playbackSpeed = 1;
-
-const SPEEDS = [1, 10, 60];
-
-let previousOrbitData = null;
-
 /* =========================================
-   UI HELPERS
+   HELPERS
    ========================================= */
 
 function setStatus(message) {
-  elements.status.textContent = message;
+  if (elements.status) {
+    elements.status.textContent = message;
+  }
 }
 
 function setDataStatus(message) {
-  elements.dataStatus.textContent = message;
+  if (elements.dataStatus) {
+    elements.dataStatus.textContent = message;
+  }
 }
 
 function formatNumber(value, decimals = 1) {
@@ -79,228 +61,109 @@ function formatCoordinate(value, positive, negative) {
   );
 }
 
-function updateTelemetry(data, date) {
+/* =========================================
+   UTC CLOCK
+   ========================================= */
 
-  elements.altitude.textContent =
-    formatNumber(data.altitude, 1);
-
-  elements.velocity.textContent =
-    formatNumber(data.speed, 0);
-
-  elements.latitude.textContent =
-    formatCoordinate(data.latitude, "N", "S");
-
-  elements.longitude.textContent =
-    formatCoordinate(data.longitude, "E", "W");
+function updateClock() {
+  if (!elements.clock) return;
 
   elements.clock.textContent =
-    date.toISOString().substring(11, 19);
-
-  /*
-   * Approximate orbit count.
-   * A precise mission orbit counter will
-   * be implemented separately.
-   */
-
-  elements.orbitNumber.textContent =
-    data.altitude > 0 ? "~" : "---";
+    new Date().toISOString().substring(11, 19);
 }
 
 /* =========================================
-   PLAYBACK CONTROLS
+   TELEMETRY
    ========================================= */
 
-function updateButtons() {
+function updateTelemetry(data) {
+  if (!data) return;
 
-  elements.live.classList.toggle(
-    "active",
-    !paused && playbackSpeed === 1
-  );
+  if (elements.altitude) {
+    elements.altitude.textContent =
+      formatNumber(data.altitude, 1);
+  }
 
-  elements.pause.classList.toggle(
-    "active",
-    paused
-  );
+  if (elements.velocity) {
+    elements.velocity.textContent =
+      formatNumber(data.speed, 0);
+  }
 
-  elements.speed.classList.toggle(
-    "active",
-    !paused && playbackSpeed > 1
-  );
+  if (elements.latitude) {
+    elements.latitude.textContent =
+      formatCoordinate(data.latitude, "N", "S");
+  }
 
-  elements.speed.textContent =
-    playbackSpeed + "×";
+  if (elements.longitude) {
+    elements.longitude.textContent =
+      formatCoordinate(data.longitude, "E", "W");
+  }
+
+  // A real orbit counter is not calculated yet.
+  if (elements.orbitNumber) {
+    elements.orbitNumber.textContent = "---";
+  }
 }
 
-elements.live.addEventListener("click", () => {
-
-  simulationTime = Date.now();
-
-  playbackSpeed = 1;
-  paused = false;
-
-  setStatus("LIVE ORBIT");
-
-  updateButtons();
-});
-
-elements.pause.addEventListener("click", () => {
-
-  paused = !paused;
-
-  setStatus(
-    paused ? "SIMULATION PAUSED" : "ORBITAL SIMULATION"
-  );
-
-  updateButtons();
-});
-
-elements.speed.addEventListener("click", () => {
-
-  const index = SPEEDS.indexOf(playbackSpeed);
-
-  playbackSpeed =
-    SPEEDS[(index + 1) % SPEEDS.length];
-
-  paused = false;
-
-  setStatus("ACCELERATED SIMULATION");
-
-  updateButtons();
-});
-
 /* =========================================
-   MAIN ANIMATION LOOP
+   ORBIT TELEMETRY UPDATE
    ========================================= */
 
-function animate(timestamp) {
-
-  requestAnimationFrame(animate);
-
-  if (!running) return;
-
-  if (!lastFrameTime) {
-    lastFrameTime = timestamp;
-  }
-
-  const delta = Math.min(
-    (timestamp - lastFrameTime) / 1000,
-    0.25
-  );
-
-  lastFrameTime = timestamp;
-
-  if (!paused) {
-    simulationTime +=
-      delta * 1000 * playbackSpeed;
-  }
-
-  const simulationDate = new Date(simulationTime);
+function updateOrbitTelemetry() {
+  if (!isOrbitReady()) return;
 
   try {
+    const data = calculateOrbit(new Date());
 
-    const orbitData = calculateOrbit(simulationDate);
-
-    updateEarth(orbitData, simulationDate);
-
-    previousOrbitData = orbitData;
-
-    if (timestamp - lastTelemetryUpdate >= 1000) {
-
-      updateTelemetry(orbitData, simulationDate);
-
-      lastTelemetryUpdate = timestamp;
-    }
-
-  } catch (error) {
-
-    console.error("[ORBIT] Frame error:", error);
-
-    setDataStatus("ORBIT CALCULATION ERROR");
-  }
-}
-
-/* =========================================
-   RESIZE HANDLING
-   ========================================= */
-
-const resizeObserver = new ResizeObserver(() => {
-  resizeEarth();
-});
-
-resizeObserver.observe(elements.canvas);
-
-/* =========================================
-   APPLICATION START
-   ========================================= */
-
-async function startOrbit() {
-
-  try {
-
-    setStatus("CONNECTING TO ISS ORBIT DATA");
-    setDataStatus("DOWNLOADING TLE");
-
-    await initializeOrbit();
-
-    setDataStatus("INITIALIZING EARTH");
-
-    await initializeEarth(elements.canvas);
-
-    /*
-     * Remove the temporary CSS Earth
-     * after Three.js has successfully loaded.
-     */
-
-    const fallback =
-      document.querySelector(".earth-fallback");
-
-    if (fallback) {
-      fallback.remove();
-    }
-
-    simulationTime = Date.now();
-
-    running = true;
-
-     initializeVideo();
-
-    setStatus("ISS ORBITAL SIMULATION");
+    updateTelemetry(data);
     setDataStatus("ORBIT DATA CONNECTED");
 
-    updateButtons();
-
-    requestAnimationFrame(animate);
-
-    console.info("[ORBIT] Application started");
-
   } catch (error) {
-
-    console.error("[ORBIT] Startup failed:", error);
-
-    setStatus("CONNECTION ERROR");
-    setDataStatus("UNABLE TO LOAD ORBIT DATA");
-
+    console.error("[ORBIT] Telemetry error:", error);
+    setDataStatus("ORBIT DATA TEMPORARILY UNAVAILABLE");
   }
 }
 
 /* =========================================
-   VISIBILITY HANDLING
+   START APPLICATION
    ========================================= */
 
-document.addEventListener("visibilitychange", () => {
+async function startApplication() {
+  console.info("[ORBIT] Starting application");
 
-  lastFrameTime = 0;
+  // Video must not depend on CelesTrak or SGP4.
+  initializeVideo();
 
-  /*
-   * Simulation time is based on its own clock.
-   * It continues while the tab is inactive.
-   */
+  setStatus("LIVE EARTH OBSERVATION");
+  setDataStatus("CONNECTING TO ORBIT DATA");
 
-});
+  updateClock();
+
+  // Clock continues even if orbit data is unavailable.
+  setInterval(updateClock, 1000);
+
+  // Try to load ISS orbit data independently.
+  try {
+    await initializeOrbit();
+
+    updateOrbitTelemetry();
+
+    // Refresh telemetry once per second.
+    setInterval(updateOrbitTelemetry, 1000);
+
+    console.info("[ORBIT] Telemetry started");
+
+  } catch (error) {
+    console.error("[ORBIT] Orbit initialization failed:", error);
+
+    setDataStatus("ORBIT DATA UNAVAILABLE");
+  }
+
+  console.info("[ORBIT] Application initialized");
+}
 
 /* =========================================
    START
    ========================================= */
 
-startOrbit();
-
+startApplication();
