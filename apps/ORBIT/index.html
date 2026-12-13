@@ -5,10 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>ORBIT — ISS Experience</title>
+  <title>ORBIT — NASA REAL CAMERA</title>
 
   <meta name="description"
-        content="Experience an orbital journey aboard the International Space Station.">
+        content="Experience real views of Earth from NASA cameras aboard the International Space Station.">
+
+  <meta name="theme-color" content="#050914">
 
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -21,7 +23,8 @@
     <div class="space-background"></div>
 
     <!-- Main observation window -->
-    <section class="cupola-container" aria-label="ISS Cupola observation window">
+    <section class="cupola-container"
+             aria-label="ISS Cupola observation window">
 
       <div class="window-outer">
 
@@ -29,17 +32,42 @@
 
           <div class="window-inner">
 
-            <!-- Earth rendering area.
-                 Future Three.js scene will render here. -->
+            <!-- NASA REAL CAMERA -->
             <div id="orbit-scene" class="orbit-scene">
 
-              <canvas id="orbit-canvas"></canvas>
+              <div id="nasa-video-container"
+                   class="nasa-video-container">
 
-              <!-- Temporary visual until Earth renderer is connected -->
-              <div class="earth-fallback">
-                <div class="earth-surface"></div>
-                <div class="earth-clouds"></div>
-                <div class="earth-atmosphere"></div>
+                <!-- Video player is initialized by video.js -->
+                <div id="nasa-video-placeholder"
+                     class="nasa-video-placeholder">
+
+                  <div class="video-loading">
+                    <span class="loading-indicator"></span>
+                    <span>CONNECTING TO NASA CAMERA</span>
+                  </div>
+
+                </div>
+
+                <iframe
+                  id="nasa-video-frame"
+                  class="nasa-video-frame"
+                  title="NASA International Space Station Live Camera"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowfullscreen
+                  referrerpolicy="strict-origin-when-cross-origin">
+                </iframe>
+
+              </div>
+
+              <!-- Video connection status -->
+              <div class="video-status">
+                <span id="video-indicator"
+                      class="video-indicator"></span>
+
+                <span id="video-status">
+                  CONNECTING TO NASA
+                </span>
               </div>
 
             </div>
@@ -65,23 +93,31 @@
     <header class="top-panel">
 
       <div class="brand">
+
         <div class="brand-symbol">◉</div>
 
         <div>
           <div class="brand-name">ORBIT</div>
-          <div class="brand-subtitle">ISS EXPERIENCE</div>
+          <div class="brand-subtitle">NASA REAL CAMERA</div>
         </div>
+
       </div>
 
       <div class="mission-status">
+
         <span class="status-indicator"></span>
-        <span id="mission-status">ORBITAL SIMULATION</span>
+
+        <span id="mission-status">
+          LIVE EARTH OBSERVATION
+        </span>
+
       </div>
 
     </header>
 
-    <!-- Telemetry -->
-    <section class="telemetry-panel" aria-label="ISS telemetry">
+    <!-- ISS Telemetry -->
+    <section class="telemetry-panel"
+             aria-label="ISS telemetry">
 
       <div class="telemetry-item">
         <span class="telemetry-label">ALTITUDE</span>
@@ -114,62 +150,72 @@
 
     <!-- Observation information -->
     <div class="view-label">
+
       <span class="view-label-title">CUPOLA</span>
-      <span class="view-label-subtitle">EARTH OBSERVATION MODULE</span>
+
+      <span class="view-label-subtitle">
+        INTERNATIONAL SPACE STATION
+      </span>
+
     </div>
 
     <!-- Bottom controls -->
     <footer class="control-panel">
 
       <div class="time-display">
-        <span class="control-label">MISSION TIME · UTC</span>
-        <strong id="mission-clock">--:--:--</strong>
+
+        <span class="control-label">
+          MISSION TIME · UTC
+        </span>
+
+        <strong id="mission-clock">
+          --:--:--
+        </strong>
+
       </div>
 
+      <!-- Live video controls -->
       <div class="playback-controls">
 
-        <button id="live-button" class="control-button active"
-                type="button" data-action="live">
+        <div class="control-button active"
+             id="live-button">
+
           <span class="live-dot"></span>
           LIVE
-        </button>
 
-        <button id="pause-button" class="control-button"
-                type="button" data-action="pause">
-          PAUSE
-        </button>
+        </div>
 
-        <button id="speed-button" class="control-button"
-                type="button" data-action="speed">
-          1×
+        <button id="fullscreen-button"
+                class="control-button"
+                type="button">
+
+          FULLSCREEN
+
         </button>
 
       </div>
 
+      <!-- Orbit data connection -->
       <div class="connection-status">
+
         <span class="connection-indicator"></span>
-        <span id="data-status">WAITING FOR ORBIT DATA</span>
+
+        <span id="data-status">
+          WAITING FOR ORBIT DATA
+        </span>
+
       </div>
 
     </footer>
 
     <!-- Small screen information -->
     <div class="screen-caption">
-      A VIEW FROM THE INTERNATIONAL SPACE STATION
+      REAL VIEWS FROM THE INTERNATIONAL SPACE STATION
     </div>
 
   </main>
 
-  <!--
-    JavaScript modules will be connected after creating:
-    js/main.js
-    js/orbit.js
-    js/camera.js
-    js/earth.js
-    js/cupola.js
-    js/telemetry.js
-    js/controls.js
-  -->
+  <!-- Application entry point -->
   <script type="module" src="js/main.js"></script>
 
 </body>
