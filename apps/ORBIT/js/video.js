@@ -1,51 +1,47 @@
 
 /* =========================================
    ORBIT — NASA REAL CAMERA
-   Official ISS external HD camera
-   YouTube IFrame Player API
+   Official NASA ISS YouTube stream
    ========================================= */
 
 const NASA_STREAM = {
-  videoId: "1NnJYU17ulc",
-  url: "https://www.youtube.com/watch?v=1NnJYU17ulc"
+  videoId: "zY-ep8L9KGQ",
+  url: "https://www.youtube.com/watch?v=zY-ep8L9KGQ"
 };
 
 let player = null;
 let apiPromise = null;
 let initialized = false;
 
-/* =========================================
-   DOM ELEMENTS
-   ========================================= */
-
 let container = null;
-let playButton = null;
 let statusElement = null;
-let fallbackLink = null;
+let indicator = null;
+let fullscreenButton = null;
 
 function setStatus(message, state = "info") {
-  if (!statusElement) return;
+  if (statusElement) {
+    statusElement.textContent = message;
+    statusElement.dataset.state = state;
+  }
 
-  statusElement.textContent = message;
-  statusElement.dataset.state = state;
+  if (indicator) {
+    indicator.dataset.state = state;
+  }
 }
 
 /* =========================================
-   LOAD YOUTUBE API
+   LOAD YOUTUBE IFRAME API
    ========================================= */
 
 function loadYouTubeAPI() {
-  if (window.YT?.Player) {
+  if (window.YT && window.YT.Player) {
     return Promise.resolve(window.YT);
   }
 
-  if (apiPromise) {
-    return apiPromise;
-  }
+  if (apiPromise) return apiPromise;
 
   apiPromise = new Promise((resolve, reject) => {
-    const previousCallback =
-      window.onYouTubeIframeAPIReady;
+    const previousCallback = window.onYouTubeIframeAPIReady;
 
     window.onYouTubeIframeAPIReady = () => {
       if (typeof previousCallback === "function") {
@@ -61,15 +57,12 @@ function loadYouTubeAPI() {
 
     if (!script) {
       script = document.createElement("script");
-
-      script.src =
-        "https://www.youtube.com/iframe_api";
-
+      script.src = "https://www.youtube.com/iframe_api";
       script.async = true;
 
       script.onerror = () => {
         apiPromise = null;
-        reject(new Error("YouTube API loading failed"));
+        reject(new Error("YouTube IFrame API failed to load"));
       };
 
       document.head.appendChild(script);
@@ -83,43 +76,49 @@ function loadYouTubeAPI() {
    PLAYER EVENTS
    ========================================= */
 
-function handlePlayerReady(event) {
-  setStatus("NASA CAMERA READY", "success");
+function onPlayerReady(event) {
+  setStatus("NASA CAMERA CONNECTED", "success");
 
-  if (playButton) {
-    playButton.textContent = "PLAY";
-    playButton.disabled = false;
-  }
+  // Muted autoplay is more likely to be allowed by browsers.
+  event.target.mute();
+  event.target.playVideo();
+
+  const iframe = event.target.getIframe();
+
+  iframe.classList.add("nasa-video-frame");
+  iframe.style.width = "100%";
+  iframe.style.height = "100%";
+  iframe.style.border = "0";
 }
 
-function handlePlayerStateChange(event) {
-  const YT = window.YT;
+function onPlayerStateChange(event) {
+  const states = window.YT.PlayerState;
 
   switch (event.data) {
-    case YT.PlayerState.PLAYING:
-      setStatus("NASA LIVE CAMERA", "success");
+    case states.PLAYING:
+      setStatus("NASA VIDEO PLAYING", "success");
       break;
 
-    case YT.PlayerState.PAUSED:
+    case states.PAUSED:
       setStatus("VIDEO PAUSED", "info");
       break;
 
-    case YT.PlayerState.BUFFERING:
+    case states.BUFFERING:
       setStatus("BUFFERING VIDEO...", "loading");
       break;
 
-    case YT.PlayerState.ENDED:
+    case states.ENDED:
       setStatus("TRANSMISSION ENDED", "warning");
       break;
 
-    case YT.PlayerState.UNSTARTED:
+    case states.UNSTARTED:
       setStatus("WAITING FOR NASA VIDEO", "loading");
       break;
   }
 }
 
-function handlePlayerError(event) {
-  console.error("[ORBIT] NASA video error:", event.data);
+function onPlayerError(event) {
+  console.error("[ORBIT] YouTube player error:", event.data);
 
   const messages = {
     2: "INVALID VIDEO ID",
@@ -130,23 +129,14 @@ function handlePlayerError(event) {
     153: "PLAYER CONFIGURATION ERROR"
   };
 
-  const message =
-    messages[event.data] || "VIDEO CONNECTION ERROR";
-
-  setStatus(message, "error");
-
-  if (fallbackLink) {
-    fallbackLink.hidden = false;
-  }
-
-  if (playButton) {
-    playButton.disabled = false;
-    playButton.textContent = "RETRY";
-  }
+  setStatus(
+    messages[event.data] || "VIDEO CONNECTION ERROR",
+    "error"
+  );
 }
 
 /* =========================================
-   CREATE PLAYER
+   START PLAYER
    ========================================= */
 
 async function startPlayer() {
@@ -155,26 +145,18 @@ async function startPlayer() {
     return;
   }
 
-  if (!container) return;
-
-  playButton.disabled = true;
   setStatus("CONNECTING TO NASA...", "loading");
 
   try {
     const YT = await loadYouTubeAPI();
 
-    // YouTube replaces this element with its iframe.
-    container.innerHTML = "";
+    const iframe = document.getElementById("nasa-video-frame");
 
-    const playerElement = document.createElement("div");
-    playerElement.id = "nasa-youtube-player";
+    if (!iframe) {
+      throw new Error("nasa-video-frame element not found");
+    }
 
-    container.appendChild(playerElement);
-
-    player = new YT.Player("nasa-youtube-player", {
-      width: "100%",
-      height: "100%",
-
+    player = new YT.Player(iframe, {
       videoId: NASA_STREAM.videoId,
 
       playerVars: {
@@ -187,27 +169,31 @@ async function startPlayer() {
       },
 
       events: {
-        onReady: handlePlayerReady,
-        onStateChange: handlePlayerStateChange,
-        onError: handlePlayerError
+        onReady: onPlayerReady,
+        onStateChange: onPlayerStateChange,
+        onError: onPlayerError
       }
     });
 
-    if (fallbackLink) {
-      fallbackLink.hidden = true;
-    }
-
   } catch (error) {
     console.error("[ORBIT] Video startup failed:", error);
+    setStatus("UNABLE TO LOAD NASA VIDEO", "error");
+  }
+}
 
-    setStatus("UNABLE TO LOAD YOUTUBE PLAYER", "error");
+/* =========================================
+   FULLSCREEN
+   ========================================= */
 
-    playButton.disabled = false;
-    playButton.textContent = "RETRY";
-
-    if (fallbackLink) {
-      fallbackLink.hidden = false;
+async function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      await container.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
     }
+  } catch (error) {
+    console.error("[ORBIT] Fullscreen error:", error);
   }
 }
 
@@ -215,53 +201,35 @@ async function startPlayer() {
    INITIALIZATION
    ========================================= */
 
-export function initializeVideo(options = {}) {
+export function initializeVideo() {
   if (initialized) return;
 
-  container = document.getElementById(
-    options.containerId || "nasa-video-container"
-  );
-
-  playButton = document.getElementById(
-    options.playButtonId || "nasa-play-button"
-  );
-
-  statusElement = document.getElementById(
-    options.statusId || "video-status"
-  );
-
-  fallbackLink = document.getElementById(
-    options.fallbackLinkId || "nasa-video-link"
-  );
+  container = document.getElementById("nasa-video-container");
+  statusElement = document.getElementById("video-status");
+  indicator = document.getElementById("video-indicator");
+  fullscreenButton = document.getElementById("fullscreen-button");
 
   if (!container) {
-    throw new Error(
-      "[ORBIT] NASA video container not found"
-    );
+    console.error("[ORBIT] NASA video container not found");
+    return;
   }
 
-  if (!playButton) {
-    throw new Error(
-      "[ORBIT] NASA play button not found"
-    );
+  if (fullscreenButton) {
+    fullscreenButton.addEventListener("click", toggleFullscreen);
   }
 
-  if (fallbackLink) {
-    fallbackLink.href = NASA_STREAM.url;
-    fallbackLink.hidden = true;
-  }
-
-  playButton.addEventListener("click", startPlayer);
-
-  setStatus("NASA CAMERA STANDBY", "info");
+  setStatus("CONNECTING TO NASA CAMERA", "loading");
 
   initialized = true;
 
-  console.info("[ORBIT] NASA camera module initialized");
+  // Start video independently of orbit telemetry.
+  startPlayer();
+
+  console.info("[ORBIT] NASA camera initialized");
 }
 
 /* =========================================
-   DESTROY PLAYER
+   DESTROY
    ========================================= */
 
 export function destroyVideo() {
@@ -270,16 +238,11 @@ export function destroyVideo() {
     player = null;
   }
 
-  if (container) {
-    container.innerHTML = "";
+  if (fullscreenButton) {
+    fullscreenButton.removeEventListener("click", toggleFullscreen);
   }
 
-  if (playButton) {
-    playButton.disabled = false;
-    playButton.textContent = "PLAY";
-  }
-
-  setStatus("NASA CAMERA STANDBY", "info");
+  setStatus("NASA CAMERA STOPPED", "info");
 
   initialized = false;
 
