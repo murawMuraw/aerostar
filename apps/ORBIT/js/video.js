@@ -1,10 +1,10 @@
-
 /* =========================================
    ORBIT — NASA REAL CAMERA
    Official NASA ISS YouTube stream
    ========================================= */
 
 const NASA_STREAM = {
+  // Актуальный ID прямой трансляции NASA ISS (если перестанет работать — обновите на актуальный с канала NASA)
   videoId: "zY-ep8L9KGQ",
   url: "https://www.youtube.com/watch?v=zY-ep8L9KGQ"
 };
@@ -15,15 +15,17 @@ let initialized = false;
 
 let container = null;
 let statusElement = null;
+let statusTextElement = null;
 let indicator = null;
 let fullscreenButton = null;
 
 function setStatus(message, state = "info") {
   if (statusElement) {
-    statusElement.textContent = message;
     statusElement.dataset.state = state;
   }
-
+  if (statusTextElement) {
+    statusTextElement.textContent = message;
+  }
   if (indicator) {
     indicator.dataset.state = state;
   }
@@ -47,7 +49,6 @@ function loadYouTubeAPI() {
       if (typeof previousCallback === "function") {
         previousCallback();
       }
-
       resolve(window.YT);
     };
 
@@ -79,16 +80,22 @@ function loadYouTubeAPI() {
 function onPlayerReady(event) {
   setStatus("NASA CAMERA CONNECTED", "success");
 
-  // Muted autoplay is more likely to be allowed by browsers.
   event.target.mute();
   event.target.playVideo();
 
   const iframe = event.target.getIframe();
+  if (iframe) {
+    iframe.classList.add("nasa-video-frame");
+    iframe.style.width = "100%";
+    iframe.style.height = "100%";
+    iframe.style.border = "0";
+  }
 
-  iframe.classList.add("nasa-video-frame");
-  iframe.style.width = "100%";
-  iframe.style.height = "100%";
-  iframe.style.border = "0";
+  // Скрываем заглушку
+  const placeholder = document.getElementById("nasa-video-placeholder");
+  if (placeholder) {
+    placeholder.style.display = "none";
+  }
 }
 
 function onPlayerStateChange(event) {
@@ -98,19 +105,15 @@ function onPlayerStateChange(event) {
     case states.PLAYING:
       setStatus("NASA VIDEO PLAYING", "success");
       break;
-
     case states.PAUSED:
       setStatus("VIDEO PAUSED", "info");
       break;
-
     case states.BUFFERING:
       setStatus("BUFFERING VIDEO...", "loading");
       break;
-
     case states.ENDED:
       setStatus("TRANSMISSION ENDED", "warning");
       break;
-
     case states.UNSTARTED:
       setStatus("WAITING FOR NASA VIDEO", "loading");
       break;
@@ -129,10 +132,7 @@ function onPlayerError(event) {
     153: "PLAYER CONFIGURATION ERROR"
   };
 
-  setStatus(
-    messages[event.data] || "VIDEO CONNECTION ERROR",
-    "error"
-  );
+  setStatus(messages[event.data] || "VIDEO CONNECTION ERROR", "error");
 }
 
 /* =========================================
@@ -150,20 +150,18 @@ async function startPlayer() {
   try {
     const YT = await loadYouTubeAPI();
 
-   const oldFrame = document.getElementById("nasa-video-frame");
+    const oldFrame = document.getElementById("nasa-video-frame");
+    if (!oldFrame) {
+      throw new Error("nasa-video-frame element not found");
+    }
 
-if (!oldFrame) {
-  throw new Error("nasa-video-frame element not found");
-}
+    const playerElement = document.createElement("div");
+    playerElement.id = "nasa-youtube-player";
 
-const playerElement = document.createElement("div");
-playerElement.id = "nasa-youtube-player";
+    oldFrame.replaceWith(playerElement);
 
-oldFrame.replaceWith(playerElement);
-
-player = new YT.Player(playerElement, {
+    player = new YT.Player(playerElement, {
       videoId: NASA_STREAM.videoId,
-
       playerVars: {
         autoplay: 1,
         controls: 1,
@@ -172,7 +170,6 @@ player = new YT.Player(playerElement, {
         enablejsapi: 1,
         origin: window.location.origin
       },
-
       events: {
         onReady: onPlayerReady,
         onStateChange: onPlayerStateChange,
@@ -206,13 +203,14 @@ async function toggleFullscreen() {
    INITIALIZATION
    ========================================= */
 
-export function initializeVideo() {
+function initializeVideo() {
   if (initialized) return;
 
   container = document.getElementById("nasa-video-container");
   statusElement = document.getElementById("video-status");
+  statusTextElement = document.getElementById("video-status-text");
   indicator = document.getElementById("video-indicator");
-  fullscreenButton = document.getElementById("fullscreen-button");
+  fullscreenButton = document.getElementById("btn-fullscreen");
 
   if (!container) {
     console.error("[ORBIT] NASA video container not found");
@@ -227,7 +225,6 @@ export function initializeVideo() {
 
   initialized = true;
 
-  // Start video independently of orbit telemetry.
   startPlayer();
 
   console.info("[ORBIT] NASA camera initialized");
@@ -237,7 +234,7 @@ export function initializeVideo() {
    DESTROY
    ========================================= */
 
-export function destroyVideo() {
+function destroyVideo() {
   if (player) {
     player.destroy();
     player = null;
