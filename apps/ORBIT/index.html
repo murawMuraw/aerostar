@@ -3,80 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ORBIT — NASA REAL CAMERA</title>
+  <title>ORBIT — ISS Earth Observation</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
 <div class="orbit-app">
-
-  <!-- Space background -->
-  <div class="space-background"></div>
-
-  <!-- Top panel -->
   <header class="top-panel">
     <div class="brand">
       <div class="brand-symbol">◉</div>
       <div>
         <div class="brand-name">ORBIT</div>
-        <div class="brand-subtitle">NASA REAL CAMERA</div>
+        <div class="brand-subtitle">INTERNATIONAL SPACE STATION</div>
       </div>
     </div>
-    <!-- Добавлен id="mission-status" -->
     <div class="mission-status" id="mission-status">
       <span class="status-indicator"></span>
       LIVE EARTH OBSERVATION
     </div>
   </header>
 
-  <!-- Video area -->
-  <div class="cupola-container">
-    <div class="orbit-scene">
-      <canvas id="orbit-canvas"></canvas>
-      
-      <div id="nasa-video-container" class="nasa-video-container">
-        <div id="nasa-video-placeholder" class="nasa-video-placeholder">
-          <div class="video-loading">
-            <span class="loading-indicator"></span>
-            <span>CONNECTING TO NASA CAMERA</span>
-          </div>
+  <main class="views-grid">
+    <section class="view-panel">
+      <div class="panel-heading">
+        <div>
+          <div class="panel-title">ISS ORBITAL POSITION</div>
+          <div class="panel-subtitle">LIVE SUBSATELLITE POSITION AND GROUND TRACK</div>
         </div>
-        <iframe
-          id="nasa-video-frame"
-          class="nasa-video-frame"
-          title="NASA International Space Station Live Camera"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen">
-        </iframe>
+        <span class="panel-tag">LIVE ORBIT</span>
       </div>
-
-      <div class="video-status" id="video-status" data-state="loading">
-        <span class="video-indicator" id="video-indicator"></span>
-        <span id="video-status-text">CONNECTING...</span>
+      <div id="orbit-map" class="map-view" aria-label="Map showing the International Space Station position"></div>
+      <div class="panel-footer">
+        <span>ISS POSITION OVER EARTH</span>
+        <span id="orbit-view-status">WAITING FOR ORBIT DATA</span>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Telemetry: ID синхронизированы с main.js -->
+    <section class="view-panel ground-panel">
+      <div class="panel-heading">
+        <div>
+          <div class="panel-title">EARTH FROM THE ISS</div>
+          <div class="panel-subtitle">NADIR SATELLITE VIEW · APPROXIMATE 60° FIELD OF VIEW</div>
+        </div>
+        <span class="panel-tag">GROUND VIEW</span>
+      </div>
+      <div id="ground-map" class="map-view" aria-label="Satellite imagery below the International Space Station">
+        <div class="nadir-reticle" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="panel-footer">
+        <span id="ground-scale">GROUND FOOTPRINT: -- KM</span>
+        <span id="ground-view-status">SATELLITE BASEMAP</span>
+      </div>
+      <div class="imagery-note">SATELLITE BASEMAP · NOT A LIVE CAMERA IMAGE</div>
+    </section>
+  </main>
+
   <aside class="telemetry-panel">
     <div class="telemetry-item">
       <span class="telemetry-label">ALTITUDE</span>
-      <strong id="altitude">—</strong>
-      <small>km</small>
+      <strong id="altitude">—</strong><small>km</small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">VELOCITY</span>
-      <strong id="velocity">—</strong>
-      <small>km/h</small>
+      <strong id="velocity">—</strong><small>km/h</small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">LATITUDE</span>
       <strong id="latitude">—</strong>
-      <small></small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">LONGITUDE</span>
       <strong id="longitude">—</strong>
-      <small></small>
     </div>
     <div class="telemetry-item">
       <span class="telemetry-label">ORBIT</span>
@@ -84,46 +81,20 @@
     </div>
   </aside>
 
-  <!-- View label -->
-  <div class="view-label">
-    <div class="view-label-title">CUPOLA</div>
-    <div class="view-label-subtitle">INTERNATIONAL SPACE STATION</div>
-  </div>
-
-  <!-- Screen caption -->
-  <div class="screen-caption">
-    REAL VIEWS FROM THE INTERNATIONAL SPACE STATION
-  </div>
-
-  <!-- Bottom controls -->
   <footer class="control-panel">
     <div class="time-display">
-      <span class="control-label">MISSION TIME - UTC</span>
-      <!-- ID изменен на mission-clock -->
+      <span class="control-label">UTC</span>
       <strong id="mission-clock">--:--:--</strong>
     </div>
-
-    <div class="playback-controls">
-      <button class="control-button active" id="btn-live" type="button">
-        <span class="live-dot"></span>
-        LIVE
-      </button>
-      <button class="control-button" id="btn-fullscreen" type="button">
-        FULLSCREEN
-      </button>
-    </div>
-
-    <!-- Добавлен id="data-status" -->
     <div class="connection-status">
       <span class="connection-indicator"></span>
-      <span id="data-status">ORBIT DATA CONNECTED</span>
+      <span id="data-status">CONNECTING TO ORBIT DATA</span>
     </div>
+    <div class="footer-note">POSITION FROM CELESTRAK TLE · SGP4 PROPAGATION</div>
   </footer>
-
 </div>
 
-<!-- Подключаем main.js как модуль -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="js/main.js"></script>
-
 </body>
 </html>
