@@ -1,540 +1,74 @@
-/* =========================================
-   ORBIT — NASA REAL CAMERA
-   Clean interface stylesheet (no cupola frame)
-   ========================================= */
-
+/* ORBIT — dual Earth observation windows */
 :root {
-  --bg-space: #02050b;
-  --panel-bg: rgba(5, 12, 22, 0.82);
-  --text-main: #edf4fa;
-  --text-muted: #8293a5;
-  --accent: #77c8f5;
+  --bg: #030811;
+  --panel: rgba(8, 17, 29, .94);
+  --line: rgba(174, 205, 230, .17);
+  --text: #eaf2f8;
+  --muted: #8295a8;
+  --accent: #79c9f5;
   --green: #6de6a0;
-  --border: rgba(190, 215, 235, 0.17);
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; min-height: 100%; background: var(--bg); color: var(--text); font-family: Arial, Helvetica, sans-serif; }
+body { min-height: 100vh; }
+.orbit-app { min-height: 100vh; display: flex; flex-direction: column; background:
+  radial-gradient(ellipse at 50% 0%, rgba(35, 65, 95, .18), transparent 55%), var(--bg); }
+.top-panel { min-height: 76px; padding: 15px 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); background: rgba(2, 7, 14, .72); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-symbol { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(121, 201, 245, .65); border-radius: 50%; color: var(--accent); font-size: 24px; }
+.brand-name { font-size: 18px; font-weight: 700; letter-spacing: 4px; }
+.brand-subtitle { margin-top: 4px; color: var(--muted); font-size: 9px; letter-spacing: 1.8px; }
+.mission-status, .connection-status { display: flex; align-items: center; gap: 9px; color: #b7c8d6; font-size: 9px; letter-spacing: 1.3px; }
+.status-indicator, .connection-indicator { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px rgba(109,230,160,.65); }
+.views-grid { width: 100%; flex: 1; min-height: 480px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 16px 18px 12px; }
+.view-panel { min-width: 0; min-height: 420px; position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 12px 35px rgba(0,0,0,.24); }
+.panel-heading { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+.panel-title { font-size: 11px; letter-spacing: 1.7px; font-weight: 600; }
+.panel-subtitle { margin-top: 5px; color: var(--muted); font-size: 8px; letter-spacing: 1px; }
+.panel-tag { flex: 0 0 auto; padding: 5px 7px; border: 1px solid rgba(109,230,160,.28); border-radius: 3px; color: var(--green); font-size: 8px; letter-spacing: 1px; }
+.map-view { position: relative; flex: 1; min-height: 300px; background: #081321; }
+.panel-footer { min-height: 32px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px; color: var(--muted); font-size: 8px; letter-spacing: .9px; background: rgba(2,7,14,.75); }
+.imagery-note { position: absolute; z-index: 500; right: 9px; bottom: 39px; padding: 4px 6px; border-radius: 2px; color: rgba(255,255,255,.8); background: rgba(0,0,0,.58); font-size: 7px; letter-spacing: .7px; pointer-events: none; }
+.telemetry-panel { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0; margin: 0 18px; border: 1px solid var(--line); border-radius: 6px; background: rgba(7,15,26,.88); }
+.telemetry-item { min-width: 125px; flex: 1; display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; column-gap: 5px; padding: 10px 12px; border-right: 1px solid var(--line); }
+.telemetry-item:last-child { border-right: 0; }
+.telemetry-label { grid-column: 1 / -1; margin-bottom: 5px; color: var(--muted); font-size: 8px; letter-spacing: 1.2px; }
+.telemetry-item strong { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.telemetry-item small { align-self: end; color: var(--muted); font-size: 9px; }
+.control-panel { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px 22px; }
+.time-display { display: flex; align-items: center; gap: 10px; }
+.control-label { color: var(--muted); font-size: 8px; letter-spacing: 1.2px; }
+.time-display strong { font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.footer-note { color: #627487; font-size: 8px; letter-spacing: .8px; }
+.leaflet-container { width: 100%; height: 100%; background: #07111d; font-family: Arial, sans-serif; }
+.leaflet-control-attribution { font-size: 8px !important; background: rgba(0,0,0,.55) !important; color: #b9c5cf !important; }
+.leaflet-control-attribution a { color: #9dc9e5 !important; }
+.leaflet-control-zoom a { color: #dce8f1 !important; background: rgba(5,14,24,.9) !important; border-color: var(--line) !important; }
+.iss-marker { width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; background: #63dca0; box-shadow: 0 0 0 5px rgba(99,220,160,.2), 0 0 16px rgba(99,220,160,.9); }
+.subpoint-marker { width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #ffcc69; box-shadow: 0 0 12px rgba(255,204,105,.9); }
+.nadir-reticle { position: absolute; z-index: 450; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.nadir-reticle span { width: 18px; height: 18px; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.nadir-reticle span::before, .nadir-reticle span::after { content: ""; position: absolute; background: rgba(255,255,255,.8); }
+.nadir-reticle span::before { width: 34px; height: 1px; margin: 8px 0 0 -9px; }
+.nadir-reticle span::after { width: 1px; height: 34px; margin: -9px 0 0 8px; }
+@media (max-width: 850px) {
+  .views-grid { grid-template-columns: 1fr; min-height: auto; }
+  .view-panel { min-height: 390px; }
+  .map-view { min-height: 310px; }
+  .telemetry-panel { margin: 0 12px; }
+  .telemetry-item { min-width: 105px; }
 }
-
-html,
-body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg-space);
-  color: var(--text-main);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-button {
-  font: inherit;
-}
-
-/* =========================================
-   APPLICATION
-   ========================================= */
-
-.orbit-app {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 480px;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--bg-space);
-}
-
-/* =========================================
-   SPACE BACKGROUND
-   ========================================= */
-
-.space-background {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(23, 39, 61, 0.28), transparent 55%),
-    radial-gradient(circle at 20% 25%, rgba(180, 205, 235, 0.55) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 75% 30%, rgba(180, 205, 235, 0.45) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 62% 78%, rgba(180, 205, 235, 0.4) 0 1px, transparent 1.5px),
-    #02050b;
-
-  background-size: auto, 170px 170px, 230px 230px, 190px 190px, auto;
-}
-
-/* =========================================
-   TOP PANEL
-   ========================================= */
-
-.top-panel {
-  position: absolute;
-  z-index: 20;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px 30px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-symbol {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(119, 200, 245, 0.6);
-  border-radius: 50%;
-  color: var(--accent);
-  font-size: 25px;
-}
-
-.brand-name {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 4px;
-}
-
-.brand-subtitle {
-  margin-top: 3px;
-  color: var(--text-muted);
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-
-.mission-status {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #b7c8d6;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-
-.status-indicator,
-.connection-indicator,
-.live-dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 9px rgba(109, 230, 160, 0.7);
-}
-
-/* =========================================
-   VIDEO AREA
-   ========================================= */
-
-.cupola-container {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 85px 20px 105px;
-}
-
-.orbit-scene {
-  position: relative;
-  width: min(75vw, 75vh, 1000px);
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #000;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(190, 215, 235, 0.08);
-}
-
-#orbit-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.nasa-video-container {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #000;
-  z-index: 1;
-}
-
-/* Пустой iframe, который заменяется на YouTube API */
-#nasa-video-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  z-index: 2;
-  display: block;
-}
-
-/* Контейнер для YouTube API плеера */
-#nasa-youtube-player {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-}
-
-#nasa-youtube-player iframe {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
-}
-
-.nasa-video-placeholder {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  color: #b7c8d6;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  pointer-events: none;
-}
-
-.video-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.loading-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 10px var(--green);
-  animation: orbit-pulse 1.4s infinite ease-in-out;
-}
-
-@keyframes orbit-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
-}
-
-/* Video status */
-
-.video-status {
-  position: absolute;
-  z-index: 6;
-  left: 50%;
-  bottom: 7%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
-  color: rgba(230, 240, 248, 0.8);
-  font-size: 9px;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.video-indicator {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: #8793a0;
-}
-
-.video-status[data-state="success"] .video-indicator {
-  background: var(--green);
-  box-shadow: 0 0 8px var(--green);
-}
-
-.video-status[data-state="loading"] .video-indicator {
-  background: #e8bd62;
-  box-shadow: 0 0 8px #e8bd62;
-}
-
-.video-status[data-state="error"] .video-indicator {
-  background: #ff6262;
-  box-shadow: 0 0 8px #ff6262;
-}
-
-/* =========================================
-   TELEMETRY
-   ========================================= */
-
-.telemetry-panel {
-  position: absolute;
-  z-index: 15;
-  top: 90px;
-  right: 25px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 145px;
-  padding: 17px;
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  backdrop-filter: blur(12px);
-}
-
-.telemetry-item {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  column-gap: 5px;
-}
-
-.telemetry-label {
-  grid-column: 1 / -1;
-  margin-bottom: 5px;
-  color: var(--text-muted);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-}
-
-.telemetry-item strong {
-  font-size: 18px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.telemetry-item small {
-  color: var(--text-muted);
-  font-size: 10px;
-}
-
-/* =========================================
-   VIEW LABEL
-   ========================================= */
-
-.view-label {
-  position: absolute;
-  z-index: 10;
-  left: 30px;
-  bottom: 115px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.view-label-title {
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-
-.view-label-subtitle {
-  color: var(--text-muted);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-}
-
-/* =========================================
-   BOTTOM CONTROL PANEL
-   ========================================= */
-
-.control-panel {
-  position: absolute;
-  z-index: 20;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 18px 30px 22px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.45), transparent);
-}
-
-.time-display {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.control-label {
-  color: var(--text-muted);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-}
-
-.time-display strong {
-  font-size: 19px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.playback-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.control-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 76px;
-  height: 36px;
-  padding: 0 13px;
-  color: #c3d1dc;
-  background: rgba(25, 38, 51, 0.65);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 10px;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.control-button:hover {
-  background: rgba(80, 120, 155, 0.3);
-  border-color: rgba(119, 200, 245, 0.65);
-}
-
-.control-button.active {
-  color: var(--green);
-  border-color: rgba(109, 230, 160, 0.5);
-}
-
-.connection-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-muted);
-  font-size: 9px;
-  letter-spacing: 1px;
-}
-
-.connection-indicator {
-  background: #8793a0;
-  box-shadow: none;
-}
-
-/* =========================================
-   CAPTION
-   ========================================= */
-
-.screen-caption {
-  position: absolute;
-  z-index: 10;
-  left: 50%;
-  bottom: 88px;
-  transform: translateX(-50%);
-  color: rgba(220, 232, 240, 0.45);
-  font-size: 8px;
-  letter-spacing: 2px;
-  white-space: nowrap;
-}
-
-/* =========================================
-   RESPONSIVE — TABLETS
-   ========================================= */
-
-@media (max-width: 900px) {
-  .orbit-scene {
-    width: min(85vw, 70vh, 800px);
-  }
-  .telemetry-panel {
-    top: 85px;
-    right: 15px;
-    min-width: 120px;
-    padding: 12px;
-    gap: 12px;
-  }
-  .telemetry-item strong {
-    font-size: 15px;
-  }
-  .control-panel {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-}
-
-/* =========================================
-   RESPONSIVE — MOBILE
-   ========================================= */
-
-@media (max-width: 600px) {
-  .orbit-app { min-height: 420px; }
-  .top-panel { padding: 14px 15px; }
-  .brand-symbol { width: 31px; height: 31px; font-size: 20px; }
-  .brand-name { font-size: 16px; }
-  .brand-subtitle { font-size: 8px; }
-  .mission-status { font-size: 8px; }
-  .cupola-container { padding: 85px 8px 120px; }
-  .orbit-scene {
-    width: 100%;
-    max-width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 8px;
-  }
-  .telemetry-panel {
-    top: auto;
-    right: 10px;
-    bottom: 118px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 9px 13px;
-    min-width: 0;
-    padding: 10px;
-  }
+@media (max-width: 520px) {
+  .top-panel { padding: 12px 14px; }
+  .mission-status { font-size: 7px; letter-spacing: .5px; }
+  .views-grid { padding: 10px; gap: 10px; }
+  .panel-subtitle { font-size: 7px; }
+  .panel-tag { font-size: 7px; }
+  .view-panel { min-height: 350px; }
+  .map-view { min-height: 275px; }
+  .telemetry-panel { margin: 0 10px; }
+  .telemetry-item { min-width: 33.333%; padding: 9px 5px; }
   .telemetry-item strong { font-size: 13px; }
-  .telemetry-label { font-size: 7px; margin-bottom: 3px; }
-  .view-label { left: 14px; bottom: 128px; }
-  .view-label-title { font-size: 10px; }
-  .view-label-subtitle { font-size: 7px; }
-  .control-panel {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    padding: 12px 10px 15px;
-  }
-  .time-display { display: none; }
-  .playback-controls { order: 1; }
-  .control-button { min-width: 67px; height: 33px; padding: 0 9px; font-size: 9px; }
-  .connection-status { order: 2; width: 100%; justify-content: center; font-size: 8px; }
-  .screen-caption { display: none; }
-}
-
-/* =========================================
-   ACCESSIBILITY
-   ========================================= */
-
-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+  .control-panel { flex-wrap: wrap; justify-content: center; padding: 12px; }
+  .footer-note { width: 100%; text-align: center; }
 }
