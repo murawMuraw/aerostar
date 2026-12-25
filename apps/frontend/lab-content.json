@@ -91,16 +91,16 @@
       ]
     },
     "S2": {
-      "img": "st.png",
+      "img": "ne.png",
       "emoji": "✈️",
       "meta_ru": "Europe",
       "meta_en": "Europe",
-      "title_ru": "Рождественская фиеста",
-      "title_en": "Christmas Fiesta",
-      "short_ru": "Приглашаем зарегистрироваться на участие в Рождественской фиесте . Переход по Fiesta Balloon Race или ссылке http://91.149.179.79:3001/fiesta.html",
-      "short_en": "We invite you to register for the Christmas Fiesta.  Fiesta Balloon Race or http://91.149.179.79:3001/fiesta.html",
-      "html_ru": "<p> Старт Рождественской фиесты в Лапландии в поместье Санта Клауса , финиш в Гринвиче . Старт 18/12 , финиш 24/12.Переход по Fiesta Balloon Race или ссылке http://91.149.179.79:3001/fiesta.html </p>",
-      "html_en": "The Christmas Fiesta begins in Lapland at Santa Claus’s estate and concludes in Greenwich. Starts December 18, ends December 24.  Fiesta Balloon Race or http://91.149.179.79:3001/fiesta.html",
+      "title_ru": "Лондон. Западный ветер",
+      "title_en": "London. West wind",
+      "short_ru": "Старт в Лондоне . Финиш в Северном Ледовитом океане",
+      "short_en": "Start in London. Finish in the Arctic Ocean.",
+      "html_ru": "<p>Западный декабрьский ветер в Лондоне направил шар в Лапландию и далее к  Северному полюсу </p>",
+      "html_en": "<p>A westerly December wind in London carried the balloon toward Lapland and on toward the North Pole.</p>",
       "extraPhotos": []
     },
     "S3": {
